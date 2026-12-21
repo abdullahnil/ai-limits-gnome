@@ -2,6 +2,7 @@ import {readJson, writeJsonPrivate} from './files.js';
 import {AuthError, parseCodexAuth} from './auth.js';
 import {normalizeCodex} from './model.js';
 import {ProviderError, TokenRefresher} from './provider.js';
+import {_, format} from './i18n.js';
 
 const USAGE_URL = 'https://chatgpt.com/backend-api/wham/usage';
 const TOKEN_URL = 'https://auth.openai.com/oauth/token';
@@ -59,18 +60,18 @@ export class CodexProvider {
 
     async _exchange(auth) {
         if (!auth.refreshToken)
-            throw new AuthError('Codex token expired and no refresh token is stored. Run `codex login`.');
+            throw new AuthError(_('Codex token expired and no refresh token is stored. Run `codex login`.'));
 
         const response = await this._http.request('POST', TOKEN_URL, {
             headers: {'Accept': 'application/json', 'User-Agent': USER_AGENT},
             json: {client_id: CLIENT_ID, grant_type: 'refresh_token', refresh_token: auth.refreshToken},
         });
         if (!response.ok)
-            throw new AuthError(`Codex token refresh failed (HTTP ${response.status}). Run \`codex login\`.`);
+            throw new AuthError(format(_('Codex token refresh failed (HTTP %d). Run `codex login`.'), response.status));
 
         const tokens = response.json();
         if (typeof tokens.access_token !== 'string')
-            throw new AuthError('Codex token refresh returned no access token.');
+            throw new AuthError(_('Codex token refresh returned no access token.'));
         return tokens;
     }
 }

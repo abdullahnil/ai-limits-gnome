@@ -12,7 +12,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Install gjs and GLib tools
-        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends gjs gir1.2-soup-3.0 libglib2.0-bin
-      - name: Tests, lint and schema
+      - name: Install gjs, GLib tools and gettext
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends gjs gir1.2-soup-3.0 libglib2.0-bin gettext
+      - name: Tests, lint, schema and translations
         run: make check

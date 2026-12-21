@@ -1,4 +1,5 @@
 import Clutter from 'gi://Clutter';
+import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 import St from 'gi://St';
 
@@ -15,7 +16,16 @@ import {AntigravityProvider} from './lib/antigravity.js';
 import {ProviderError} from './lib/provider.js';
 import {resolveClaudeCredentialsPath, resolveCodexAuthPath} from './lib/auth.js';
 import {newServiceState, recordResult, shouldFetch} from './lib/schedule.js';
-import {colorFor, formatAgo, formatClock, formatPlan, formatReset, pickPanelWindow} from './lib/model.js';
+import {_, format, setTranslator} from './lib/i18n.js';
+import {
+    colorFor,
+    formatAgo,
+    formatClock,
+    formatPlan,
+    formatReset,
+    pickPanelWindow,
+    setClockFormat,
+} from './lib/model.js';
 
 // St.BoxLayout gained `orientation` in GNOME 48; 46 and 47 only know `vertical`.
 const VERTICAL = 'orientation' in St.BoxLayout.prototype
@@ -23,6 +33,7 @@ const VERTICAL = 'orientation' in St.BoxLayout.prototype
     : {vertical: true};
 
 const SERVICES = ['codex', 'claude', 'antigravity'];
+// Product names, not translated.
 const SERVICE_TITLES = {codex: 'Codex', claude: 'Claude', antigravity: 'Antigravity'};
 const COLORS = ['green', 'yellow', 'red'];
 const PANEL_PREFIX = 'ai-limits-';     // bright, for the dark top bar
@@ -30,7 +41,6 @@ const POPUP_PREFIX = 'ai-limits-pct-'; // darker, readable on a light popup
 const BG_PREFIX = 'ai-limits-bg-';
 const MIN_MANUAL_GAP_MS = 5000;
 const STALE_OPACITY = 150;
-const WINDOW_TITLES = {session: '5-hour', weekly: 'Weekly'};
 const PANEL_MODE_SETTINGS = {
     codex: 'codex-panel-window',
     claude: 'claude-panel-window',
@@ -42,6 +52,10 @@ const MIN_GAP_SETTINGS = {
     claude: 'claude-refresh-interval-seconds',
     antigravity: 'antigravity-refresh-interval-seconds',
 };
+
+function windowTitle(kind) {
+    return kind === 'session' ? _('5-hour') : _('Weekly');
+}
 
 function setColorClass(actor, prefix, color) {
     for (const name of COLORS)
@@ -86,7 +100,8 @@ class WindowRow {
         this._usedPct = window.usedPct;
         this._sizeFill();
         setColorClass(this._fill, BG_PREFIX, color);
-        this._pct.text = `${Math.round(window.usedPct)}% used`;
+        // Translators: percentage of a usage window that is used, e.g. "41% used"
+        this._pct.text = format(_('%d%% used'), Math.round(window.usedPct));
         setColorClass(this._pct, POPUP_PREFIX, color);
         this._reset.text = formatReset(window, now);
     }
@@ -134,7 +149,7 @@ class ServiceSection {
         const body = new St.BoxLayout({...VERTICAL, style_class: 'ai-limits-service-body', x_expand: true});
         this.actor.add_child(body);
 
-        this._rows = {session: new WindowRow(WINDOW_TITLES.session), weekly: new WindowRow(WINDOW_TITLES.weekly)};
+        this._rows = {session: new WindowRow(windowTitle('session')), weekly: new WindowRow(windowTitle('weekly'))};
         body.add_child(this._rows.session.actor);
         body.add_child(this._rows.weekly.actor);
 
@@ -162,11 +177,11 @@ class ServiceSection {
             for (const group of groups)
                 this._addExtra(group, now);
             if (groups.length === 0)
-                this._addDetail('No quota reported', 'ai-limits-note');
+                this._addDetail(_('No quota reported'), 'ai-limits-note');
         } else if (usage) {
             for (const kind of ['session', 'weekly']) {
                 if (!usage[kind])
-                    this._addDetail(`${WINDOW_TITLES[kind]} window: not provided for this plan`, 'ai-limits-note');
+                    this._addDetail(format(_('%s window: not provided for this plan'), windowTitle(kind)), 'ai-limits-note');
             }
         }
         if (usage) {
@@ -229,7 +244,7 @@ class ServiceSection {
         for (const kind of ['session', 'weekly']) {
             if (!item[kind])
                 continue;
-            const row = new WindowRow(WINDOW_TITLES[kind]);
+            const row = new WindowRow(windowTitle(kind));
             row.update(item[kind], now);
             this._details.add_child(row.actor);
             this._extraRows.push(row);
@@ -294,7 +309,7 @@ class Indicator {
             box.add_child(this._sections[service].actor);
         }
 
-        this._footer = new St.Label({style_class: 'ai-limits-footer', text: 'Not updated yet'});
+        this._footer = new St.Label({style_class: 'ai-limits-footer', text: _('Not updated yet')});
         box.add_child(this._footer);
 
         const menu = this.button.menu;
@@ -302,11 +317,11 @@ class Indicator {
         menu.addMenuItem(item);
         menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
 
-        const refresh = new PopupMenu.PopupMenuItem('Refresh now');
+        const refresh = new PopupMenu.PopupMenuItem(_('Refresh now'));
         refresh.connect('activate', () => this._extension.refresh({manual: true, force: true}));
         menu.addMenuItem(refresh);
 
-        const prefs = new PopupMenu.PopupMenuItem('Settings…');
+        const prefs = new PopupMenu.PopupMenuItem(_('Settings…'));
         prefs.connect('activate', () => this._extension.openPreferences());
         menu.addMenuItem(prefs);
     }
@@ -366,18 +381,23 @@ class Indicator {
         const visible = SERVICES.filter(service => this._settings.get_boolean(SHOW_SETTINGS[service]));
         const parts = [];
         if (visible.some(service => this._state[service].inflight)) {
-            parts.push('Updating…');
+            parts.push(_('Updating…'));
         } else {
             const last = Math.max(0, ...visible.map(service => this._state[service].succeededAt));
-            parts.push(`Updated ${formatAgo(last, now)}`);
+            // Translators: "Updated 2m ago"
+            parts.push(format(_('Updated %s'), formatAgo(last, now)));
         }
         // Each service backs off on its own; say which one waits and until when.
         for (const service of visible) {
             const entry = this._state[service];
             if (entry.backoffUntil <= now)
                 continue;
-            const reason = entry.error?.kind === 'server' ? 'server trouble' : 'rate limited';
-            parts.push(`${SERVICE_TITLES[service]}: ${reason}, retry at ${formatClock(entry.backoffUntil, now)}`);
+            const when = formatClock(entry.backoffUntil, now);
+            parts.push(entry.error?.kind === 'server'
+                // Translators: "Claude: server trouble, retry at 18:05"
+                ? format(_('%s: server trouble, retry at %s'), SERVICE_TITLES[service], when)
+                // Translators: "Claude: rate limited, retry at 18:05"
+                : format(_('%s: rate limited, retry at %s'), SERVICE_TITLES[service], when));
         }
         return parts.join(' · ');
     }
@@ -427,7 +447,10 @@ class Indicator {
 
 export default class AiLimitsExtension extends Extension {
     enable() {
+        setTranslator(this);
         this._settings = this.getSettings();
+        this._interface = new Gio.Settings({schema_id: 'org.gnome.desktop.interface'});
+        setClockFormat(this._interface.get_string('clock-format'));
         this._http = new Http();
         this._subprocess = new Subprocess();
         this._providers = {
@@ -472,6 +495,10 @@ export default class AiLimitsExtension extends Extension {
             this._settings.connect('changed::panel-value', rerender),
             this._settings.connect('changed::color-thresholds', rerender),
         ];
+        this._interfaceId = this._interface.connect('changed::clock-format', () => {
+            setClockFormat(this._interface.get_string('clock-format'));
+            rerender();
+        });
 
         this.refresh({force: true});
         this._schedule();
@@ -485,6 +512,11 @@ export default class AiLimitsExtension extends Extension {
         for (const id of this._settingsIds ?? [])
             this._settings.disconnect(id);
         this._settingsIds = null;
+        if (this._interfaceId) {
+            this._interface.disconnect(this._interfaceId);
+            this._interfaceId = 0;
+        }
+        this._interface = null;
 
         this._indicator?.destroy();
         this._indicator = null;
@@ -496,6 +528,7 @@ export default class AiLimitsExtension extends Extension {
         this._providers = null;
         this._state = null;
         this._settings = null;
+        setTranslator(null);
     }
 
     _schedule() {

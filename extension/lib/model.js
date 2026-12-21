@@ -1,5 +1,7 @@
 import GLib from 'gi://GLib';
 
+import {_, format, ngettext} from './i18n.js';
+
 const SESSION_MAX_SECONDS = 24 * 3600;
 const FIVE_HOURS = 5 * 3600;
 const ONE_WEEK = 7 * 24 * 3600;
@@ -77,22 +79,22 @@ export function normalizeCodex(raw, {plan = null} = {}) {
             continue;
         const windows = classifyCodexWindows(entry.rate_limit);
         if (windows.session || windows.weekly)
-            extra.push({label: entry.limit_name || 'Additional limit', ...windows});
+            extra.push({label: entry.limit_name || _('Additional limit'), ...windows});
     }
 
     const notes = [];
     if (rateLimit?.limit_reached)
-        notes.push('Limit reached');
+        notes.push(_('Limit reached'));
 
     const credits = raw?.credits;
     if (credits?.unlimited)
-        notes.push('Credits: unlimited');
+        notes.push(_('Credits: unlimited'));
     else if (credits?.has_credits && credits.balance !== undefined)
-        notes.push(`Credits balance: ${trimNumber(credits.balance)}`);
+        notes.push(format(_('Credits balance: %s'), trimNumber(credits.balance)));
 
     const resets = asNumber(raw?.rate_limit_reset_credits?.available_count);
     if (resets)
-        notes.push(`${resets} limit reset credit${resets === 1 ? '' : 's'} available`);
+        notes.push(format(ngettext('%d limit reset credit available', '%d limit reset credits available', resets), resets));
 
     return {
         service: 'codex',
@@ -206,7 +208,7 @@ function antigravityModels(raw) {
 
 /** "Gemini Models" -> "Gemini", "Gemini 4 Argon" -> "Argon", "Claude and GPT models" -> "Claude · GPT". */
 function antigravityGroupName(name) {
-    const text = asText(name) ?? 'Other models';
+    const text = asText(name) ?? _('Other models');
     if (/^gemini models$/i.test(text))
         return 'Gemini';
     if (/^claude and gpt models$/i.test(text))
@@ -293,20 +295,32 @@ export function formatDuration(ms) {
     const minutes = Math.floor((total % 3600) / 60);
     const seconds = total % 60;
 
+    // Translators: days and hours, e.g. "1d 3h"
     if (days > 0)
-        return `${days}d ${hours}h`;
+        return format(_('%dd %dh'), days, hours);
+    // Translators: hours and minutes, e.g. "2h 15m"
     if (hours > 0)
-        return `${hours}h ${minutes}m`;
+        return format(_('%dh %dm'), hours, minutes);
+    // Translators: minutes, e.g. "8m"
     if (minutes > 0)
-        return `${minutes}m`;
-    return `${seconds}s`;
+        return format(_('%dm'), minutes);
+    // Translators: seconds, e.g. "45s"
+    return format(_('%ds'), seconds);
+}
+
+let twelveHour = false;
+
+/** Follow the desktop's 12/24-hour choice (org.gnome.desktop.interface clock-format). */
+export function setClockFormat(value) {
+    twelveHour = value === '12h';
 }
 
 /** Local clock time; adds the weekday when the moment is more than a day away. */
 export function formatClock(ms, now = Date.now()) {
     const dateTime = GLib.DateTime.new_from_unix_local(Math.round(ms / 1000));
-    const pattern = Math.abs(ms - now) >= 86400 * 1000 ? '%a %H:%M' : '%H:%M';
-    return dateTime.format(pattern);
+    const time = twelveHour ? '%l:%M %p' : '%H:%M';
+    const pattern = Math.abs(ms - now) >= 86400 * 1000 ? `%a ${time}` : time;
+    return dateTime.format(pattern).replace(/\s+/g, ' ').trim();
 }
 
 export function formatReset(window, now = Date.now()) {
@@ -314,13 +328,15 @@ export function formatReset(window, now = Date.now()) {
         return '';
     const delta = window.resetsAt - now;
     if (delta <= 0)
-        return 'reset pending';
-    return `resets in ${formatDuration(delta)} (${formatClock(window.resetsAt, now)})`;
+        return _('reset pending');
+    // Translators: "resets in 2h 15m (18:00)"
+    return format(_('resets in %s (%s)'), formatDuration(delta), formatClock(window.resetsAt, now));
 }
 
 export function formatAgo(ms, now = Date.now()) {
     if (!ms)
-        return 'never';
+        return _('never');
     const delta = now - ms;
-    return delta < 10_000 ? 'just now' : `${formatDuration(delta)} ago`;
+    // Translators: "5m ago"
+    return delta < 10_000 ? _('just now') : format(_('%s ago'), formatDuration(delta));
 }

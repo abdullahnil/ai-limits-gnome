@@ -1,4 +1,5 @@
 import {AuthError, isExpired} from './auth.js';
+import {_, format} from './i18n.js';
 
 /**
  * Error shown in the popup; `kind` drives the panel marker and the backoff.
@@ -31,13 +32,16 @@ export class ProviderError extends Error {
         if (response.ok)
             return;
         const status = response.status;
-        if (status === 401 || status === 403)
-            throw new ProviderError(`${service} rejected the token (HTTP ${status}). Run \`${loginCommand}\` to sign in again.`, 'auth');
+        if (status === 401 || status === 403) {
+            // Translators: "Claude rejected the token (HTTP 401). Run `claude` to sign in again."
+            throw new ProviderError(format(_('%s rejected the token (HTTP %d). Run `%s` to sign in again.'),
+                service, status, loginCommand), 'auth');
+        }
         if (status === 429)
-            throw new ProviderError(`${service} is rate limiting usage requests (HTTP 429).`, 'ratelimit');
+            throw new ProviderError(format(_('%s is rate limiting usage requests (HTTP 429).'), service), 'ratelimit');
         if (status >= 500)
-            throw new ProviderError(`${service} usage server is having trouble (HTTP ${status}).`, 'server');
-        throw new ProviderError(`${service} usage request failed (HTTP ${status}).`, 'http');
+            throw new ProviderError(format(_('%s usage server is having trouble (HTTP %d).'), service, status), 'server');
+        throw new ProviderError(format(_('%s usage request failed (HTTP %d).'), service, status), 'http');
     }
 
     /** The JSON body of a successful response; an unreadable one is an 'http' error, not a network one. */
@@ -45,7 +49,7 @@ export class ProviderError extends Error {
         try {
             return response.json();
         } catch (error) {
-            throw new ProviderError(`${service} returned an answer this version cannot read.`, 'http');
+            throw new ProviderError(format(_('%s returned an answer this version cannot read.'), service), 'http');
         }
     }
 
@@ -89,7 +93,7 @@ export class TokenRefresher {
         if (!isExpired(auth))
             return auth;
         if (!autoRefresh)
-            throw new AuthError('Access token has expired. Enable token refresh in the settings or run the CLI once.');
+            throw new AuthError(_('Access token has expired. Enable token refresh in the settings or run the CLI once.'));
         return this.forceRefresh(path);
     }
 

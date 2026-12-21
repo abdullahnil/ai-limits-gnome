@@ -2,13 +2,34 @@ UUID    := ai-limits@igor.lysenko
 EXT_DIR := $(HOME)/.local/share/gnome-shell/extensions/$(UUID)
 SRC     := $(CURDIR)/extension
 
-.PHONY: schemas install uninstall enable disable pack test lint check logs nested prefs
+.PHONY: schemas locale pot install uninstall enable disable pack test lint check logs nested prefs
+
+DOMAIN  := ai-limits
+PO      := $(wildcard po/*.po)
+JS      := extension/extension.js extension/prefs.js $(wildcard extension/lib/*.js)
 
 schemas:
 	glib-compile-schemas --strict $(SRC)/schemas
 
+# Compile the translations into extension/locale/ for `make install`
+# (`make pack` lets gnome-extensions compile them from po/).
+locale:
+	@for po in $(PO); do \
+		lang=$$(basename $$po .po); \
+		mkdir -p $(SRC)/locale/$$lang/LC_MESSAGES; \
+		msgfmt --check -o $(SRC)/locale/$$lang/LC_MESSAGES/$(DOMAIN).mo $$po; \
+	done
+
+# Refresh po/ai-limits.pot from the sources and merge it into every translation.
+pot:
+	xgettext --from-code=UTF-8 --language=JavaScript --keyword=_ --keyword=ngettext:1,2 \
+		--add-comments=Translators --package-name=$(DOMAIN) \
+		--msgid-bugs-address=https://github.com/ilysenko/ai-limits-gnome/issues \
+		-o po/$(DOMAIN).pot $(JS)
+	@for po in $(PO); do msgmerge --quiet --update --backup=none $$po po/$(DOMAIN).pot; done
+
 # Symlink the source tree into the user extension directory (for development).
-install: schemas
+install: schemas locale
 	mkdir -p $(dir $(EXT_DIR))
 	rm -rf $(EXT_DIR)
 	ln -s $(SRC) $(EXT_DIR)
@@ -33,6 +54,7 @@ pack:
 	gnome-extensions pack $(SRC) --force \
 		--extra-source=lib \
 		--extra-source=LICENSE \
+		--podir=$(CURDIR)/po \
 		--out-dir=dist
 	@ls -l dist/$(UUID).shell-extension.zip
 
@@ -46,6 +68,7 @@ lint:
 # Everything CI runs.
 check: test lint
 	glib-compile-schemas --strict --dry-run $(SRC)/schemas
+	@for po in $(PO); do msgfmt --check -o /dev/null $$po || exit 1; done
 
 logs:
 	journalctl -f -o cat /usr/bin/gnome-shell

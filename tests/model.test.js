@@ -1,12 +1,16 @@
+import GLib from 'gi://GLib';
+
 import {
     colorFor,
     formatAgo,
+    formatClock,
     formatDuration,
     formatReset,
     normalizeAntigravity,
     normalizeClaude,
     normalizeCodex,
     pickPanelWindow,
+    setClockFormat,
 } from '../extension/lib/model.js';
 import {check, finish, loadFixture} from './harness.js';
 
@@ -92,6 +96,13 @@ check(formatReset({resetsAt: now - 1000}, now) === 'reset pending', 'past reset'
 check(formatReset({resetsAt: now + 3_600_000}, now).startsWith('resets in 1h 0m ('), 'future reset');
 check(formatReset({resetsAt: null}, now) === '', 'no reset');
 
+// Clock format follows the desktop setting.
+const at = GLib.DateTime.new_local(2026, 12, 21, 15, 5, 0).to_unix() * 1000;
+setClockFormat('24h');
+check(formatClock(at, at) === '15:05', `24h clock (${formatClock(at, at)})`);
+setClockFormat('12h');
+check(/^3:05(\s?\S+)?$/.test(formatClock(at, at)), `12h clock (${formatClock(at, at)})`);
+setClockFormat('24h');
 check(formatAgo(0) === 'never' && formatAgo(now - 1000, now) === 'just now' && formatAgo(now - 120_000, now) === '2m ago', 'formatAgo');
 
 finish('model.test.js');

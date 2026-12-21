@@ -13,5 +13,6 @@
     "51"
   ],
   "settings-schema": "org.gnome.shell.extensions.ai-limits",
+  "gettext-domain": "ai-limits",
   "url": "https://github.com/ilysenko/ai-limits-gnome"
 }

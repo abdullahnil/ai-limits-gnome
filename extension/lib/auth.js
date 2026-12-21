@@ -1,6 +1,7 @@
 import GLib from 'gi://GLib';
 
 import {expandPath} from './files.js';
+import {_} from './i18n.js';
 
 export class AuthError extends Error {
     constructor(message) {
@@ -51,7 +52,7 @@ export function parseCodexAuth(data) {
     const tokens = data?.tokens;
     const accessToken = typeof tokens?.access_token === 'string' ? tokens.access_token.trim() : '';
     if (!accessToken)
-        throw new AuthError('No Codex access token found. Run `codex login`.');
+        throw new AuthError(_('No Codex access token found. Run `codex login`.'));
 
     return {
         accessToken,
@@ -67,7 +68,7 @@ export function parseClaudeCredentials(data) {
     const oauth = data?.claudeAiOauth;
     const accessToken = typeof oauth?.accessToken === 'string' ? oauth.accessToken.trim() : '';
     if (!accessToken)
-        throw new AuthError('No Claude access token found. Run `claude` and sign in.');
+        throw new AuthError(_('No Claude access token found. Run `claude` and sign in.'));
 
     return {
         accessToken,

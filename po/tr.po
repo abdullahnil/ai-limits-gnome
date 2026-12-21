@@ -1,0 +1,479 @@
+# Turkish translations for ai-limits package
+# ai-limits paketi için Türkçe çeviriler.
+# Copyright (C) 2026 THE ai-limits'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the ai-limits package.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: ai-limits\n"
+"Report-Msgid-Bugs-To: https://github.com/ilysenko/ai-limits-gnome/issues\n"
+"POT-Creation-Date: 2026-12-21 03:07+0300\n"
+"PO-Revision-Date: 2026-12-21 02:43+0300\n"
+"Last-Translator: Abdullah Nil\n"
+"Language-Team: Turkish\n"
+"Language: tr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#: extension/extension.js:57
+msgid "5-hour"
+msgstr "5 saatlik"
+
+#: extension/extension.js:57
+msgid "Weekly"
+msgstr "Haftalık"
+
+#. Translators: percentage of a usage window that is used, e.g. "41% used"
+#: extension/extension.js:104
+#, javascript-format
+msgid "%d%% used"
+msgstr "%%%d kullanıldı"
+
+#: extension/extension.js:180
+msgid "No quota reported"
+msgstr "Kota bildirilmedi"
+
+#: extension/extension.js:184
+#, javascript-format
+msgid "%s window: not provided for this plan"
+msgstr "%s pencere: bu plan için verilmiyor"
+
+#: extension/extension.js:312
+msgid "Not updated yet"
+msgstr "Henüz güncellenmedi"
+
+#: extension/extension.js:320
+msgid "Refresh now"
+msgstr "Şimdi yenile"
+
+#: extension/extension.js:324
+msgid "Settings…"
+msgstr "Ayarlar…"
+
+#: extension/extension.js:384
+msgid "Updating…"
+msgstr "Güncelleniyor…"
+
+#. Translators: "Updated 2m ago"
+#: extension/extension.js:388
+#, javascript-format
+msgid "Updated %s"
+msgstr "Güncellendi: %s"
+
+#. Translators: "Claude: server trouble, retry at 18:05"
+#: extension/extension.js:398
+#, javascript-format
+msgid "%s: server trouble, retry at %s"
+msgstr "%s: sunucu sorunu, %s saatinde yeniden denenecek"
+
+#. Translators: "Claude: rate limited, retry at 18:05"
+#: extension/extension.js:400
+#, javascript-format
+msgid "%s: rate limited, retry at %s"
+msgstr "%s: istek sınırına takıldı, %s saatinde yeniden denenecek"
+
+#: extension/prefs.js:21
+msgid "5-hour window"
+msgstr "5 saatlik pencere"
+
+#: extension/prefs.js:22
+msgid "Weekly window"
+msgstr "Haftalık pencere"
+
+#: extension/prefs.js:23
+msgid "Whichever has less left"
+msgstr "Hangisinde daha az kaldıysa"
+
+#: extension/prefs.js:26
+msgid "Percent left"
+msgstr "Kalan yüzde"
+
+#: extension/prefs.js:27
+msgid "Percent used"
+msgstr "Kullanılan yüzde"
+
+#: extension/prefs.js:66
+msgid "Choose file"
+msgstr "Dosya seç"
+
+#: extension/prefs.js:92
+msgid "File not found"
+msgstr "Dosya bulunamadı"
+
+#. Translators: "Max plan · "
+#: extension/prefs.js:99
+#, javascript-format
+msgid "%s plan · "
+msgstr "%s planı · "
+
+#: extension/prefs.js:100
+msgid "no expiry information"
+msgstr "bitiş zamanı bilgisi yok"
+
+#: extension/prefs.js:103
+#, javascript-format
+msgid "token expired %s (refreshed automatically when token refresh is on)"
+msgstr ""
+"jetonun süresi doldu: %s (jeton yenileme açıksa kendiliğinden yenilenir)"
+
+#: extension/prefs.js:104
+#, javascript-format
+msgid "token valid until %s"
+msgstr "jeton %s saatine kadar geçerli"
+
+#: extension/prefs.js:127
+msgid "Panel"
+msgstr "Panel"
+
+#: extension/prefs.js:128
+msgid ""
+"The panel shows \"Codex / Claude / Antigravity\" as percentages of the "
+"chosen window."
+msgstr "Panel, seçilen pencerenin yüzdesi olarak \"Codex / Claude / Antigravity\" gösterir."
+
+#: extension/prefs.js:130
+msgid "Codex number"
+msgstr "Codex sayısı"
+
+#: extension/prefs.js:130
+msgid "Which Codex limit the panel number reflects"
+msgstr "Paneldeki sayının hangi Codex limitini gösterdiği"
+
+#: extension/prefs.js:131
+msgid "Claude number"
+msgstr "Claude sayısı"
+
+#: extension/prefs.js:131
+msgid "Which Claude limit the panel number reflects"
+msgstr "Paneldeki sayının hangi Claude limitini gösterdiği"
+
+#: extension/prefs.js:132
+msgid "Antigravity number"
+msgstr "Antigravity sayısı"
+
+#: extension/prefs.js:132
+msgid "Which Antigravity limit the panel number reflects"
+msgstr "Paneldeki sayının hangi Antigravity limitini gösterdiği"
+
+#: extension/prefs.js:133
+msgid "Panel value"
+msgstr "Paneldeki değer"
+
+#: extension/prefs.js:133
+msgid "The popup always shows percent used"
+msgstr "Açılır pencere her zaman kullanılan yüzdeyi gösterir"
+
+#: extension/prefs.js:134
+msgid "Color the numbers"
+msgstr "Sayıları renklendir"
+
+#: extension/prefs.js:134
+msgid "Green above 50% left, yellow from 20%, red below"
+msgstr "%50'nin üstü kaldıysa yeşil, %20'den itibaren sarı, altında kırmızı"
+
+#: extension/prefs.js:135
+msgid "Show Codex"
+msgstr "Codex'i göster"
+
+#: extension/prefs.js:136
+msgid "Show Claude"
+msgstr "Claude'u göster"
+
+#: extension/prefs.js:137
+msgid "Show Antigravity"
+msgstr "Antigravity'yi göster"
+
+#: extension/prefs.js:138
+msgid ""
+"Off by default: reading Antigravity quota runs its command-line tool, which "
+"takes a few seconds"
+msgstr ""
+"Varsayılan olarak kapalı: Antigravity kotasını okumak komut satırı aracını "
+"çalıştırır, bu birkaç saniye sürer"
+
+#: extension/prefs.js:141
+msgid "Refresh"
+msgstr "Yenileme"
+
+#: extension/prefs.js:143
+msgid "Refresh interval"
+msgstr "Yenileme aralığı"
+
+#: extension/prefs.js:144
+msgid ""
+"Seconds between automatic updates. Opening the popup always fetches fresh "
+"data."
+msgstr ""
+"Otomatik güncellemeler arasındaki saniye. Açılır pencereyi açmak her zaman "
+"güncel veriyi getirir."
+
+#: extension/prefs.js:150
+msgid "Claude refresh interval"
+msgstr "Claude yenileme aralığı"
+
+#: extension/prefs.js:151
+msgid ""
+"Claude rate-limits frequent polling, so it is asked at most this often. "
+"\"Refresh now\" always asks immediately."
+msgstr ""
+"Claude sık sorguları sınırlar, bu yüzden en fazla bu sıklıkta sorulur. "
+"\"Şimdi yenile\" her zaman hemen sorar."
+
+#: extension/prefs.js:157
+msgid "Antigravity refresh interval"
+msgstr "Antigravity yenileme aralığı"
+
+#: extension/prefs.js:158
+msgid ""
+"Reading Antigravity quota starts its command-line tool, so it is asked at "
+"most this often."
+msgstr ""
+"Antigravity kotasını okumak komut satırı aracını başlatır, bu yüzden en "
+"fazla bu sıklıkta sorulur."
+
+#: extension/prefs.js:163
+msgid "Refresh expired tokens"
+msgstr "Süresi dolan jetonları yenile"
+
+#: extension/prefs.js:164
+msgid ""
+"Exchange the stored refresh token for a new access token and write it back "
+"to the login file, like the CLIs do. Turn it off to leave the files to the "
+"CLIs alone."
+msgstr ""
+"Kayıtlı yenileme jetonunu yeni bir erişim jetonuyla değiştirir ve CLI'lerin "
+"yaptığı gibi giriş dosyasına geri yazar. Dosyaları yalnız CLI'lere bırakmak "
+"için kapatın."
+
+#: extension/prefs.js:168
+msgid "Login files"
+msgstr "Giriş dosyaları"
+
+#: extension/prefs.js:169
+msgid "Leave a field empty to use the default location."
+msgstr "Varsayılan konumu kullanmak için alanı boş bırakın."
+
+#: extension/prefs.js:171
+msgid "Codex auth.json"
+msgstr "Codex auth.json"
+
+#: extension/prefs.js:173
+msgid "Claude .credentials.json"
+msgstr "Claude .credentials.json"
+
+#: extension/prefs.js:178
+msgid "Antigravity CLI"
+msgstr "Antigravity CLI"
+
+#: extension/prefs.js:179
+msgid ""
+"agy not found in ~/.local/bin or on PATH — install it from antigravity.google"
+msgstr ""
+"agy ne ~/.local/bin içinde ne de PATH'te bulundu — antigravity.google "
+"adresinden kurun"
+
+#: extension/lib/antigravity.js:53
+msgid ""
+"The Antigravity CLI (agy) is not installed. Get it from antigravity.google."
+msgstr ""
+"Antigravity CLI (agy) kurulu değil. antigravity.google adresinden edinin."
+
+#: extension/lib/antigravity.js:62
+#, javascript-format
+msgid "Cannot run the Antigravity CLI (%s)."
+msgstr "Antigravity CLI çalıştırılamıyor (%s)."
+
+#: extension/lib/antigravity.js:66
+#, javascript-format
+msgid "The Antigravity CLI did not answer within %ds."
+msgstr "Antigravity CLI %d saniye içinde yanıt vermedi."
+
+#: extension/lib/antigravity.js:78
+msgid "The Antigravity CLI returned output this version cannot read."
+msgstr "Antigravity CLI bu sürümün okuyamadığı bir çıktı verdi."
+
+#: extension/lib/antigravity.js:84
+#, javascript-format
+msgid "The Antigravity CLI reported %s."
+msgstr "Antigravity CLI şunu bildirdi: %s."
+
+#: extension/lib/antigravity.js:91
+msgid "The Antigravity CLI is not signed in. Run `agy` once and sign in."
+msgstr ""
+"Antigravity CLI'de oturum açılmamış. `agy` komutunu bir kez çalıştırıp giriş "
+"yapın."
+
+#: extension/lib/antigravity.js:99
+#, javascript-format
+msgid "exit status %d"
+msgstr "çıkış kodu %d"
+
+#: extension/lib/antigravity.js:100
+#, javascript-format
+msgid "The Antigravity CLI failed: %s"
+msgstr "Antigravity CLI başarısız oldu: %s"
+
+#: extension/lib/auth.js:55
+msgid "No Codex access token found. Run `codex login`."
+msgstr "Codex erişim jetonu bulunamadı. `codex login` çalıştırın."
+
+#: extension/lib/auth.js:71
+msgid "No Claude access token found. Run `claude` and sign in."
+msgstr "Claude erişim jetonu bulunamadı. `claude` çalıştırıp giriş yapın."
+
+#: extension/lib/claude.js:75
+msgid ""
+"Claude token expired and no refresh token is stored. Run `claude` to sign in "
+"again."
+msgstr ""
+"Claude jetonunun süresi doldu ve kayıtlı yenileme jetonu yok. Yeniden giriş "
+"için `claude` çalıştırın."
+
+#: extension/lib/claude.js:96
+msgid "Claude token refresh returned no access token."
+msgstr "Claude jeton yenilemesi erişim jetonu döndürmedi."
+
+#: extension/lib/claude.js:101
+msgid "Claude is rate limiting token refresh (HTTP 429)."
+msgstr "Claude jeton yenilemeyi sınırlıyor (HTTP 429)."
+
+#: extension/lib/claude.js:102
+#, javascript-format
+msgid "Claude token refresh failed (HTTP %d). Run `claude` to sign in again."
+msgstr ""
+"Claude jeton yenilemesi başarısız oldu (HTTP %d). Yeniden giriş için "
+"`claude` çalıştırın."
+
+#: extension/lib/codex.js:63
+msgid "Codex token expired and no refresh token is stored. Run `codex login`."
+msgstr ""
+"Codex jetonunun süresi doldu ve kayıtlı yenileme jetonu yok. `codex login` "
+"çalıştırın."
+
+#: extension/lib/codex.js:70
+#, javascript-format
+msgid "Codex token refresh failed (HTTP %d). Run `codex login`."
+msgstr ""
+"Codex jeton yenilemesi başarısız oldu (HTTP %d). `codex login` çalıştırın."
+
+#: extension/lib/codex.js:74
+msgid "Codex token refresh returned no access token."
+msgstr "Codex jeton yenilemesi erişim jetonu döndürmedi."
+
+#: extension/lib/files.js:41
+#, javascript-format
+msgid "Cannot read %s: %s"
+msgstr "%s okunamıyor: %s"
+
+#: extension/lib/files.js:48
+#, javascript-format
+msgid "%s is not valid JSON"
+msgstr "%s geçerli bir JSON değil"
+
+#: extension/lib/model.js:82
+msgid "Additional limit"
+msgstr "Ek limit"
+
+#: extension/lib/model.js:87
+msgid "Limit reached"
+msgstr "Limite ulaşıldı"
+
+#: extension/lib/model.js:91
+msgid "Credits: unlimited"
+msgstr "Kredi: sınırsız"
+
+#: extension/lib/model.js:93
+#, javascript-format
+msgid "Credits balance: %s"
+msgstr "Kredi bakiyesi: %s"
+
+#: extension/lib/model.js:97
+#, javascript-format
+msgid "%d limit reset credit available"
+msgid_plural "%d limit reset credits available"
+msgstr[0] "%d limit sıfırlama kredisi var"
+
+#: extension/lib/model.js:211
+msgid "Other models"
+msgstr "Diğer modeller"
+
+#: extension/lib/model.js:300
+#, javascript-format
+msgid "%dd %dh"
+msgstr "%dg %dsa"
+
+#: extension/lib/model.js:303
+#, javascript-format
+msgid "%dh %dm"
+msgstr "%dsa %ddk"
+
+#: extension/lib/model.js:306
+#, javascript-format
+msgid "%dm"
+msgstr "%ddk"
+
+#. Translators: seconds, e.g. "45s"
+#: extension/lib/model.js:308
+#, javascript-format
+msgid "%ds"
+msgstr "%dsn"
+
+#: extension/lib/model.js:331
+msgid "reset pending"
+msgstr "sıfırlanmak üzere"
+
+#. Translators: "resets in 2h 15m (18:00)"
+#: extension/lib/model.js:333
+#, javascript-format
+msgid "resets in %s (%s)"
+msgstr "%s sonra sıfırlanır (%s)"
+
+#: extension/lib/model.js:338
+msgid "never"
+msgstr "hiç"
+
+#. Translators: "5m ago"
+#: extension/lib/model.js:341
+msgid "just now"
+msgstr "az önce"
+
+#: extension/lib/model.js:341
+#, javascript-format
+msgid "%s ago"
+msgstr "%s önce"
+
+#. Translators: "Claude rejected the token (HTTP 401). Run `claude` to sign in again."
+#: extension/lib/provider.js:37
+#, javascript-format
+msgid "%s rejected the token (HTTP %d). Run `%s` to sign in again."
+msgstr "%s jetonu reddetti (HTTP %d). Yeniden giriş için `%s` çalıştırın."
+
+#: extension/lib/provider.js:41
+#, javascript-format
+msgid "%s is rate limiting usage requests (HTTP 429)."
+msgstr "%s kullanım isteklerini sınırlıyor (HTTP 429)."
+
+#: extension/lib/provider.js:43
+#, javascript-format
+msgid "%s usage server is having trouble (HTTP %d)."
+msgstr "%s kullanım sunucusunda sorun var (HTTP %d)."
+
+#: extension/lib/provider.js:44
+#, javascript-format
+msgid "%s usage request failed (HTTP %d)."
+msgstr "%s kullanım isteği başarısız oldu (HTTP %d)."
+
+#: extension/lib/provider.js:52
+#, javascript-format
+msgid "%s returned an answer this version cannot read."
+msgstr "%s bu sürümün okuyamadığı bir yanıt verdi."
+
+#: extension/lib/provider.js:96
+msgid ""
+"Access token has expired. Enable token refresh in the settings or run the "
+"CLI once."
+msgstr ""
+"Erişim jetonunun süresi doldu. Ayarlardan jeton yenilemeyi açın ya da CLI'yi "
+"bir kez çalıştırın."

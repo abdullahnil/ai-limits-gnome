@@ -217,8 +217,9 @@ in, or turn *Show Antigravity* off.
 ```bash
 make test       # unit tests (gjs)
 make lint       # ESLint 9 (fetched by npx)
-make check      # tests, lint and schema — what CI runs
-make install    # symlink into the user extensions directory
+make check      # tests, lint, schema and translations — what CI runs
+make pot        # refresh po/ai-limits.pot and merge it into the translations
+make install    # symlink into the user extensions directory, compile schema and translations
 make enable     # enable in the running session (after a re-login)
 make reload     # hot-swap the running extension; needs Looking Glass "Unsafe Mode"
 make pack       # build dist/ai-limits@igor.lysenko.shell-extension.zip
@@ -242,12 +243,21 @@ extension/            what gets packaged
   lib/provider.js     shared error handling and token refresh
   lib/schedule.js     per-service refresh timing and backoff (pure functions)
   lib/model.js        response parsing and formatting (pure functions)
+  lib/i18n.js         gettext hand-over shared by the shell, the settings and the tests
   lib/http.js         fetch on top of libsoup 3
   lib/files.js        JSON read / atomic private write
   lib/auth.js         login file locations and token parsing
+po/                   translations (gettext); add a language with msginit
 tests/                gjs unit tests, run with `make test`
 fixtures/             sample API responses used by the tests
 ```
+
+## Translations
+
+The interface is translatable with gettext; Turkish is included. To add a
+language: `make pot`, then `msginit -l <lang> -i po/ai-limits.pot -o po/<lang>.po`,
+translate, and `make install` (or `make pack`) compiles it. Times follow the
+desktop's 12/24-hour setting.
 
 ## License
 

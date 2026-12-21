@@ -2,6 +2,7 @@ import {readJson, writeJsonPrivate} from './files.js';
 import {AuthError, parseClaudeCredentials} from './auth.js';
 import {normalizeClaude} from './model.js';
 import {ProviderError, TokenRefresher} from './provider.js';
+import {_, format} from './i18n.js';
 
 const USAGE_URL = 'https://api.anthropic.com/api/oauth/usage';
 const TOKEN_URLS = [
@@ -71,7 +72,7 @@ export class ClaudeProvider {
 
     async _exchange(auth) {
         if (!auth.refreshToken)
-            throw new AuthError('Claude token expired and no refresh token is stored. Run `claude` to sign in again.');
+            throw new AuthError(_('Claude token expired and no refresh token is stored. Run `claude` to sign in again.'));
 
         let lastStatus = 0;
         for (const url of TOKEN_URLS) {
@@ -92,12 +93,12 @@ export class ClaudeProvider {
 
             const tokens = response.json();
             if (typeof tokens.access_token !== 'string')
-                throw new AuthError('Claude token refresh returned no access token.');
+                throw new AuthError(_('Claude token refresh returned no access token.'));
             return tokens;
         }
 
         if (lastStatus === 429)
-            throw new ProviderError('Claude is rate limiting token refresh (HTTP 429).', 'ratelimit');
-        throw new AuthError(`Claude token refresh failed (HTTP ${lastStatus}). Run \`claude\` to sign in again.`);
+            throw new ProviderError(_('Claude is rate limiting token refresh (HTTP 429).'), 'ratelimit');
+        throw new AuthError(format(_('Claude token refresh failed (HTTP %d). Run `claude` to sign in again.'), lastStatus));
     }
 }

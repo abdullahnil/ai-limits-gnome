@@ -2,6 +2,7 @@ import GLib from 'gi://GLib';
 
 import {normalizeAntigravity} from './model.js';
 import {ProviderError} from './provider.js';
+import {_, format} from './i18n.js';
 
 const TIMEOUT_SECONDS = 45;
 
@@ -49,7 +50,7 @@ export class AntigravityProvider {
     async fetch() {
         const agy = this._findCli();
         if (!agy)
-            throw new ProviderError('The Antigravity CLI (agy) is not installed. Get it from antigravity.google.', 'file');
+            throw new ProviderError(_('The Antigravity CLI (agy) is not installed. Get it from antigravity.google.'), 'file');
 
         // Print mode: no TTY, no conversation, no quota spent. The log file would
         // otherwise pile up one ~20 KB file per call.
@@ -58,11 +59,11 @@ export class AntigravityProvider {
         try {
             result = await this._subprocess.run(argv, {timeoutSeconds: TIMEOUT_SECONDS});
         } catch (error) {
-            throw new ProviderError(`Cannot run the Antigravity CLI (${agy}).`, 'file');
+            throw new ProviderError(format(_('Cannot run the Antigravity CLI (%s).'), agy), 'file');
         }
 
         if (result.timedOut)
-            throw new ProviderError(`The Antigravity CLI did not answer within ${TIMEOUT_SECONDS}s.`, 'network');
+            throw new ProviderError(format(_('The Antigravity CLI did not answer within %ds.'), TIMEOUT_SECONDS), 'network');
 
         if (!result.ok)
             throw this._failure(result);
@@ -74,20 +75,20 @@ export class AntigravityProvider {
             // Some versions print the sign-in prompt on stdout with exit status 0.
             if (looksSignedOut(result.stdout))
                 throw this._signedOut();
-            throw new ProviderError('The Antigravity CLI returned output this version cannot read.', 'http');
+            throw new ProviderError(_('The Antigravity CLI returned output this version cannot read.'), 'http');
         }
 
         if (payload?.status && payload.status !== 'SUCCESS') {
             if (looksSignedOut(`${payload.status} ${payload.message ?? payload.error ?? ''}`))
                 throw this._signedOut();
-            throw new ProviderError(`The Antigravity CLI reported ${payload.status}.`, 'http');
+            throw new ProviderError(format(_('The Antigravity CLI reported %s.'), payload.status), 'http');
         }
 
         return normalizeAntigravity(payload);
     }
 
     _signedOut() {
-        return new ProviderError('The Antigravity CLI is not signed in. Run `agy` once and sign in.', 'auth');
+        return new ProviderError(_('The Antigravity CLI is not signed in. Run `agy` once and sign in.'), 'auth');
     }
 
     /** The CLI reports a missing login on stderr rather than with its own exit code. */
@@ -95,7 +96,7 @@ export class AntigravityProvider {
         if (looksSignedOut(`${result.stderr}\n${result.stdout}`))
             return this._signedOut();
 
-        const detail = result.stderr.trim().split('\n')[0] || `exit status ${result.status}`;
-        return new ProviderError(`The Antigravity CLI failed: ${detail}`, 'http');
+        const detail = result.stderr.trim().split('\n')[0] || format(_('exit status %d'), result.status);
+        return new ProviderError(format(_('The Antigravity CLI failed: %s'), detail), 'http');
     }
 }

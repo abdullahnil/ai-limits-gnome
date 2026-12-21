@@ -1,6 +1,7 @@
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 
+import {_, format} from './i18n.js';
 
 Gio._promisify(Gio.File.prototype, 'load_contents_async', 'load_contents_finish');
 Gio._promisify(Gio.File.prototype, 'replace_contents_bytes_async', 'replace_contents_finish');
@@ -37,14 +38,14 @@ export async function readJson(path) {
     try {
         [contents] = await Gio.File.new_for_path(path).load_contents_async(null);
     } catch (error) {
-        throw new FileError(`Cannot read ${path}: ${error.message}`);
+        throw new FileError(format(_('Cannot read %s: %s'), path, error.message));
     }
 
     const text = new TextDecoder().decode(contents);
     try {
         return {data: JSON.parse(text), pretty: text.includes('\n')};
     } catch (error) {
-        throw new FileError(`${path} is not valid JSON`);
+        throw new FileError(format(_('%s is not valid JSON'), path));
     }
 }
 
