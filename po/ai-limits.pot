@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: ai-limits\n"
 "Report-Msgid-Bugs-To: https://github.com/ilysenko/ai-limits-gnome/issues\n"
-"POT-Creation-Date: 2026-12-21 03:07+0300\n"
+"POT-Creation-Date: 2026-12-21 03:08+0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -18,59 +18,59 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\n"
 
-#: extension/extension.js:57
+#: extension/extension.js:58
 msgid "5-hour"
 msgstr ""
 
-#: extension/extension.js:57
+#: extension/extension.js:58
 msgid "Weekly"
 msgstr ""
 
 #. Translators: percentage of a usage window that is used, e.g. "41% used"
-#: extension/extension.js:104
+#: extension/extension.js:105
 #, javascript-format
 msgid "%d%% used"
 msgstr ""
 
-#: extension/extension.js:180
+#: extension/extension.js:181
 msgid "No quota reported"
 msgstr ""
 
-#: extension/extension.js:184
+#: extension/extension.js:185
 #, javascript-format
 msgid "%s window: not provided for this plan"
 msgstr ""
 
-#: extension/extension.js:312
+#: extension/extension.js:313
 msgid "Not updated yet"
 msgstr ""
 
-#: extension/extension.js:320
+#: extension/extension.js:321
 msgid "Refresh now"
 msgstr ""
 
-#: extension/extension.js:324
+#: extension/extension.js:325
 msgid "Settings…"
 msgstr ""
 
-#: extension/extension.js:384
+#: extension/extension.js:385
 msgid "Updating…"
 msgstr ""
 
 #. Translators: "Updated 2m ago"
-#: extension/extension.js:388
+#: extension/extension.js:389
 #, javascript-format
 msgid "Updated %s"
 msgstr ""
 
 #. Translators: "Claude: server trouble, retry at 18:05"
-#: extension/extension.js:398
+#: extension/extension.js:399
 #, javascript-format
 msgid "%s: server trouble, retry at %s"
 msgstr ""
 
 #. Translators: "Claude: rate limited, retry at 18:05"
-#: extension/extension.js:400
+#: extension/extension.js:401
 #, javascript-format
 msgid "%s: rate limited, retry at %s"
 msgstr ""
@@ -88,175 +88,195 @@ msgid "Whichever has less left"
 msgstr ""
 
 #: extension/prefs.js:26
-msgid "Percent left"
+msgid "Left"
 msgstr ""
 
 #: extension/prefs.js:27
+msgid "Center"
+msgstr ""
+
+#: extension/prefs.js:28
+msgid "Right"
+msgstr ""
+
+#: extension/prefs.js:31
+msgid "Percent left"
+msgstr ""
+
+#: extension/prefs.js:32
 msgid "Percent used"
 msgstr ""
 
-#: extension/prefs.js:66
+#: extension/prefs.js:71
 msgid "Choose file"
 msgstr ""
 
-#: extension/prefs.js:92
+#: extension/prefs.js:97
 msgid "File not found"
 msgstr ""
 
 #. Translators: "Max plan · "
-#: extension/prefs.js:99
+#: extension/prefs.js:104
 #, javascript-format
 msgid "%s plan · "
 msgstr ""
 
-#: extension/prefs.js:100
+#: extension/prefs.js:105
 msgid "no expiry information"
 msgstr ""
 
-#: extension/prefs.js:103
+#: extension/prefs.js:108
 #, javascript-format
 msgid "token expired %s (refreshed automatically when token refresh is on)"
 msgstr ""
 
-#: extension/prefs.js:104
+#: extension/prefs.js:109
 #, javascript-format
 msgid "token valid until %s"
 msgstr ""
 
-#: extension/prefs.js:127
+#: extension/prefs.js:132
 msgid "Panel"
 msgstr ""
 
-#: extension/prefs.js:128
+#: extension/prefs.js:133
 msgid ""
 "The panel shows \"Codex / Claude / Antigravity\" as percentages of the "
 "chosen window."
 msgstr ""
 
-#: extension/prefs.js:130
-msgid "Codex number"
-msgstr ""
-
-#: extension/prefs.js:130
-msgid "Which Codex limit the panel number reflects"
-msgstr ""
-
-#: extension/prefs.js:131
-msgid "Claude number"
-msgstr ""
-
-#: extension/prefs.js:131
-msgid "Which Claude limit the panel number reflects"
-msgstr ""
-
-#: extension/prefs.js:132
-msgid "Antigravity number"
-msgstr ""
-
-#: extension/prefs.js:132
-msgid "Which Antigravity limit the panel number reflects"
-msgstr ""
-
-#: extension/prefs.js:133
-msgid "Panel value"
-msgstr ""
-
-#: extension/prefs.js:133
-msgid "The popup always shows percent used"
-msgstr ""
-
-#: extension/prefs.js:134
-msgid "Color the numbers"
-msgstr ""
-
-#: extension/prefs.js:134
-msgid "Green above 50% left, yellow from 20%, red below"
+#: extension/prefs.js:135
+msgid "Position"
 msgstr ""
 
 #: extension/prefs.js:135
-msgid "Show Codex"
+msgid "Where the indicator sits in the top bar"
 msgstr ""
 
 #: extension/prefs.js:136
-msgid "Show Claude"
+msgid "Codex number"
+msgstr ""
+
+#: extension/prefs.js:136
+msgid "Which Codex limit the panel number reflects"
 msgstr ""
 
 #: extension/prefs.js:137
-msgid "Show Antigravity"
+msgid "Claude number"
+msgstr ""
+
+#: extension/prefs.js:137
+msgid "Which Claude limit the panel number reflects"
 msgstr ""
 
 #: extension/prefs.js:138
+msgid "Antigravity number"
+msgstr ""
+
+#: extension/prefs.js:138
+msgid "Which Antigravity limit the panel number reflects"
+msgstr ""
+
+#: extension/prefs.js:139
+msgid "Panel value"
+msgstr ""
+
+#: extension/prefs.js:139
+msgid "The popup always shows percent used"
+msgstr ""
+
+#: extension/prefs.js:140
+msgid "Color the numbers"
+msgstr ""
+
+#: extension/prefs.js:140
+msgid "Green above 50% left, yellow from 20%, red below"
+msgstr ""
+
+#: extension/prefs.js:141
+msgid "Show Codex"
+msgstr ""
+
+#: extension/prefs.js:142
+msgid "Show Claude"
+msgstr ""
+
+#: extension/prefs.js:143
+msgid "Show Antigravity"
+msgstr ""
+
+#: extension/prefs.js:144
 msgid ""
 "Off by default: reading Antigravity quota runs its command-line tool, which "
 "takes a few seconds"
 msgstr ""
 
-#: extension/prefs.js:141
+#: extension/prefs.js:147
 msgid "Refresh"
 msgstr ""
 
-#: extension/prefs.js:143
+#: extension/prefs.js:149
 msgid "Refresh interval"
 msgstr ""
 
-#: extension/prefs.js:144
+#: extension/prefs.js:150
 msgid ""
 "Seconds between automatic updates. Opening the popup always fetches fresh "
 "data."
 msgstr ""
 
-#: extension/prefs.js:150
+#: extension/prefs.js:156
 msgid "Claude refresh interval"
 msgstr ""
 
-#: extension/prefs.js:151
+#: extension/prefs.js:157
 msgid ""
 "Claude rate-limits frequent polling, so it is asked at most this often. "
 "\"Refresh now\" always asks immediately."
 msgstr ""
 
-#: extension/prefs.js:157
+#: extension/prefs.js:163
 msgid "Antigravity refresh interval"
 msgstr ""
 
-#: extension/prefs.js:158
+#: extension/prefs.js:164
 msgid ""
 "Reading Antigravity quota starts its command-line tool, so it is asked at "
 "most this often."
 msgstr ""
 
-#: extension/prefs.js:163
+#: extension/prefs.js:169
 msgid "Refresh expired tokens"
 msgstr ""
 
-#: extension/prefs.js:164
+#: extension/prefs.js:170
 msgid ""
 "Exchange the stored refresh token for a new access token and write it back "
 "to the login file, like the CLIs do. Turn it off to leave the files to the "
 "CLIs alone."
 msgstr ""
 
-#: extension/prefs.js:168
+#: extension/prefs.js:174
 msgid "Login files"
 msgstr ""
 
-#: extension/prefs.js:169
+#: extension/prefs.js:175
 msgid "Leave a field empty to use the default location."
 msgstr ""
 
-#: extension/prefs.js:171
+#: extension/prefs.js:177
 msgid "Codex auth.json"
 msgstr ""
 
-#: extension/prefs.js:173
+#: extension/prefs.js:179
 msgid "Claude .credentials.json"
 msgstr ""
 
-#: extension/prefs.js:178
+#: extension/prefs.js:184
 msgid "Antigravity CLI"
 msgstr ""
 
-#: extension/prefs.js:179
+#: extension/prefs.js:185
 msgid ""
 "agy not found in ~/.local/bin or on PATH — install it from antigravity.google"
 msgstr ""

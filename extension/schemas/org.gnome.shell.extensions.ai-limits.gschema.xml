@@ -55,6 +55,16 @@
       <summary>Claude window shown in the panel</summary>
       <description>Which Claude limit the panel number reflects: the 5-hour window, the weekly window, or whichever has the least left.</description>
     </key>
+    <key name="panel-position" type="s">
+      <choices>
+        <choice value="left"/>
+        <choice value="center"/>
+        <choice value="right"/>
+      </choices>
+      <default>'right'</default>
+      <summary>Position in the top bar</summary>
+      <description>Which part of the top bar holds the indicator: left, center or right.</description>
+    </key>
     <key name="panel-value" type="s">
       <choices>
         <choice value="remaining"/>

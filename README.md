@@ -120,6 +120,7 @@ CLAUDE_CONFIG_DIR=$HOME/.claude-work claude auth login
 
 | Setting | Meaning |
 |---|---|
+| Position | Left, center or right part of the top bar (default right). |
 | Codex number / Claude number / Antigravity number | Which window the panel number reflects: the 5-hour window, the weekly window, or whichever has less left. |
 | Panel value | Percent left (default) or percent used. The popup always shows percent used, like the official usage pages. |
 | Color the numbers | Green above 50 % left, yellow from 20 %, red below. |

@@ -46,6 +46,7 @@ const PANEL_MODE_SETTINGS = {
     claude: 'claude-panel-window',
     antigravity: 'antigravity-panel-window',
 };
+const PANEL_BOXES = {left: 'left', center: 'center', right: 'right'};
 const SHOW_SETTINGS = {codex: 'show-codex', claude: 'show-claude', antigravity: 'show-antigravity'};
 /** Services that cost too much to poll on every tick get their own minimum gap. */
 const MIN_GAP_SETTINGS = {
@@ -470,9 +471,7 @@ export default class AiLimitsExtension extends Extension {
             this._state[service] = newServiceState();
         this._timerId = 0;
 
-        this._indicator = new Indicator(this, this._settings);
-        Main.panel.addToStatusArea(this.uuid, this._indicator.button, 0, 'right');
-        this._indicator.update(this._state);
+        this._addIndicator();
 
         const refetch = () => {
             this._indicator?.update(this._state); // hide or show a service right away
@@ -481,6 +480,10 @@ export default class AiLimitsExtension extends Extension {
         const rerender = () => this._indicator?.update(this._state);
         this._settingsIds = [
             this._settings.connect('changed::refresh-interval-seconds', () => this._schedule()),
+            this._settings.connect('changed::panel-position', () => {
+                this._removeIndicator();
+                this._addIndicator();
+            }),
             this._settings.connect('changed::claude-refresh-interval-seconds', refetch),
             this._settings.connect('changed::antigravity-refresh-interval-seconds', refetch),
             this._settings.connect('changed::show-antigravity', refetch),
@@ -518,8 +521,7 @@ export default class AiLimitsExtension extends Extension {
         }
         this._interface = null;
 
-        this._indicator?.destroy();
-        this._indicator = null;
+        this._removeIndicator();
 
         this._http?.dispose();
         this._http = null;
@@ -529,6 +531,22 @@ export default class AiLimitsExtension extends Extension {
         this._state = null;
         this._settings = null;
         setTranslator(null);
+    }
+
+    /** Left and center go after what is already there; right goes in front, like other status icons. */
+    _addIndicator() {
+        const box = PANEL_BOXES[this._settings.get_string('panel-position')] ?? 'right';
+        const container = {left: Main.panel._leftBox, center: Main.panel._centerBox}[box];
+        this._indicator = new Indicator(this, this._settings);
+        Main.panel.addToStatusArea(this.uuid, this._indicator.button,
+            container ? container.get_n_children() : 0, box);
+        this._indicator.update(this._state);
+    }
+
+    /** Destroying the button also removes it from Main.panel.statusArea. */
+    _removeIndicator() {
+        this._indicator?.destroy();
+        this._indicator = null;
     }
 
     _schedule() {

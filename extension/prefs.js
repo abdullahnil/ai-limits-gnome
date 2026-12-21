@@ -22,6 +22,11 @@ const windowChoices = () => [
     ['weekly', _('Weekly window')],
     ['lowest', _('Whichever has less left')],
 ];
+const positionChoices = () => [
+    ['left', _('Left')],
+    ['center', _('Center')],
+    ['right', _('Right')],
+];
 const valueChoices = () => [
     ['remaining', _('Percent left')],
     ['used', _('Percent used')],
@@ -127,6 +132,7 @@ export default class AiLimitsPreferences extends ExtensionPreferences {
             title: _('Panel'),
             description: _('The panel shows "Codex / Claude / Antigravity" as percentages of the chosen window.'),
         });
+        panel.add(comboRow(settings, 'panel-position', _('Position'), _('Where the indicator sits in the top bar'), positionChoices()));
         panel.add(comboRow(settings, 'codex-panel-window', _('Codex number'), _('Which Codex limit the panel number reflects'), windowChoices()));
         panel.add(comboRow(settings, 'claude-panel-window', _('Claude number'), _('Which Claude limit the panel number reflects'), windowChoices()));
         panel.add(comboRow(settings, 'antigravity-panel-window', _('Antigravity number'), _('Which Antigravity limit the panel number reflects'), windowChoices()));
