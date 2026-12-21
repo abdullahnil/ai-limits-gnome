@@ -54,7 +54,7 @@
         <choice value="lowest"/>
         <choice value="both"/>
       </choices>
-      <default>'session'</default>
+      <default>'both'</default>
       <summary>Claude window shown in the panel</summary>
       <description>Which Claude limit the panel shows: the 5-hour window, the weekly window, whichever has the least left, or both windows side by side.</description>
     </key>
@@ -73,7 +73,7 @@
         <choice value="capsule"/>
         <choice value="plain"/>
       </choices>
-      <default>'plain'</default>
+      <default>'capsule'</default>
       <summary>Top bar look</summary>
       <description>capsule: one pill per service, framed in the service's colour, with a short tag in front of each number. plain: just the numbers, "72 / 40".</description>
     </key>
