@@ -23,7 +23,7 @@ import {
     formatClock,
     formatPlan,
     formatReset,
-    pickPanelWindow,
+    panelWindows,
     setClockFormat,
 } from './lib/model.js';
 
@@ -37,7 +37,7 @@ const SERVICES = ['codex', 'claude', 'antigravity'];
 const SERVICE_TITLES = {codex: 'Codex', claude: 'Claude', antigravity: 'Antigravity'};
 const COLORS = ['green', 'yellow', 'red'];
 const PANEL_PREFIX = 'ai-limits-';     // bright, for the dark top bar
-const POPUP_PREFIX = 'ai-limits-pct-'; // darker, readable on a light popup
+const POPUP_PREFIX = 'ai-limits-pct-'; // mid tones, readable on light and dark popups
 const BG_PREFIX = 'ai-limits-bg-';
 const MIN_MANUAL_GAP_MS = 5000;
 const STALE_OPACITY = 150;
@@ -46,16 +46,26 @@ const PANEL_MODE_SETTINGS = {
     claude: 'claude-panel-window',
     antigravity: 'antigravity-panel-window',
 };
-const PANEL_BOXES = {left: 'left', center: 'center', right: 'right'};
 const SHOW_SETTINGS = {codex: 'show-codex', claude: 'show-claude', antigravity: 'show-antigravity'};
 /** Services that cost too much to poll on every tick get their own minimum gap. */
 const MIN_GAP_SETTINGS = {
     claude: 'claude-refresh-interval-seconds',
     antigravity: 'antigravity-refresh-interval-seconds',
 };
+const PANEL_BOXES = {left: 'left', center: 'center', right: 'right'};
 
 function windowTitle(kind) {
     return kind === 'session' ? _('5-hour') : _('Weekly');
+}
+
+/** The short tag in front of a panel number. */
+function windowTag(kind) {
+    if (kind === 'session') {
+        // Translators: short tag in the top bar for the 5-hour window; keep it to 2–3 characters
+        return _('5h');
+    }
+    // Translators: short tag in the top bar for the weekly window; keep it to 2–3 characters
+    return _('7d');
 }
 
 function setColorClass(actor, prefix, color) {
@@ -65,27 +75,107 @@ function setColorClass(actor, prefix, color) {
         actor.add_style_class_name(prefix + color);
 }
 
-/** One "5-hour" / "Weekly" line: name, progress bar, percent, reset time. */
+/* ---------- Top bar ---------- */
+
+/**
+ * One service in the top bar: up to two "tag number" pairs, or a single
+ * status mark. In the capsule look it is a pill framed in the service's
+ * colour (Claude orange, Codex silver, Antigravity blue); in the plain look
+ * it is just the numbers, as in earlier versions.
+ */
+class PanelSegment {
+    constructor(service) {
+        this.actor = new St.BoxLayout({
+            style_class: `ai-limits-segment ai-limits-seg-${service}`,
+            y_align: Clutter.ActorAlign.CENTER,
+        });
+
+        this._slots = [];
+        for (let i = 0; i < 2; i++) {
+            const tag = new St.Label({style_class: 'ai-limits-tag', y_align: Clutter.ActorAlign.CENTER});
+            const value = new St.Label({style_class: 'ai-limits-panel-value', y_align: Clutter.ActorAlign.CENTER});
+            this.actor.add_child(tag);
+            this.actor.add_child(value);
+            this._slots.push({tag, value});
+            if (i === 0) {
+                // Between the two numbers in the plain look.
+                this._dot = new St.Label({text: '·', style_class: 'ai-limits-dot-sep', y_align: Clutter.ActorAlign.CENTER});
+                this.actor.add_child(this._dot);
+            }
+        }
+    }
+
+    /**
+     * picks: panelWindows() output; mark: what to show when there is nothing
+     * to pick; options: {capsule, valueMode, colors, stale, both}.
+     */
+    update(picks, mark, {capsule, valueMode, colors, stale, both}) {
+        this.actor.opacity = stale ? STALE_OPACITY : 255;
+
+        if (picks.length === 0) {
+            const [first, second] = this._slots;
+            first.tag.hide();
+            first.value.text = mark.text;
+            first.value.show();
+            setColorClass(first.value, PANEL_PREFIX, colors ? mark.color : null);
+            second.tag.hide();
+            second.value.hide();
+            this._dot.hide();
+            return;
+        }
+
+        this._slots.forEach((slot, i) => {
+            const pick = picks[i];
+            if (!pick) {
+                slot.tag.hide();
+                slot.value.hide();
+                return;
+            }
+            const value = valueMode === 'used' ? pick.window.usedPct : pick.window.remainingPct;
+            slot.value.text = `${Math.round(value)}`;
+            slot.value.show();
+            setColorClass(slot.value, PANEL_PREFIX, colors ? colorFor(pick.window.remainingPct) : null);
+            // Tags tell the two numbers apart, and say so when a fallback window stands in.
+            slot.tag.text = windowTag(pick.kind);
+            slot.tag.visible = capsule && (both || pick.fallback);
+        });
+        this._dot.visible = !capsule && picks.length > 1;
+    }
+
+    destroy() {
+        this.actor.destroy();
+        this.actor = null;
+        this._slots = null;
+        this._dot = null;
+    }
+}
+
+/* ---------- Popup ---------- */
+
+/** One "5-hour" / "Weekly" block: name and percent, a bar, the reset time. */
 class WindowRow {
     constructor(title) {
-        this.actor = new St.BoxLayout({style_class: 'ai-limits-row', x_expand: true});
+        this.actor = new St.BoxLayout({...VERTICAL, style_class: 'ai-limits-row', x_expand: true});
 
-        this._name = new St.Label({text: title, style_class: 'ai-limits-row-name', y_align: Clutter.ActorAlign.CENTER});
+        const top = new St.BoxLayout({x_expand: true});
+        this._name = new St.Label({text: title, style_class: 'ai-limits-row-name', x_expand: true, y_align: Clutter.ActorAlign.CENTER});
+        this._pct = new St.Label({style_class: 'ai-limits-row-pct', y_align: Clutter.ActorAlign.CENTER});
+        top.add_child(this._name);
+        top.add_child(this._pct);
+        this.actor.add_child(top);
+
         // The fill is sized from the track's laid-out width, so the stylesheet
-        // alone decides how wide the bar is. The allocation box is read rather
-        // than `width`: while the popup is closed `width` falls back to the
-        // preferred width (0) and the bars would come out empty.
-        this._track = new St.Widget({style_class: 'ai-limits-track', y_align: Clutter.ActorAlign.CENTER});
+        // and the popup decide how wide the bar is. The allocation box is read
+        // rather than `width`: while the popup is closed `width` falls back to
+        // the preferred width (0) and the bars would come out empty.
+        this._track = new St.Widget({style_class: 'ai-limits-track', x_expand: true});
         this._fill = new St.Widget({style_class: 'ai-limits-fill'});
         this._track.add_child(this._fill);
         this._usedPct = 0;
         this._track.connect('notify::allocation', () => this._sizeFill());
-        this._pct = new St.Label({style_class: 'ai-limits-row-pct', y_align: Clutter.ActorAlign.CENTER});
-        this._reset = new St.Label({style_class: 'ai-limits-row-reset', y_align: Clutter.ActorAlign.CENTER});
-
-        this.actor.add_child(this._name);
         this.actor.add_child(this._track);
-        this.actor.add_child(this._pct);
+
+        this._reset = new St.Label({style_class: 'ai-limits-row-reset'});
         this.actor.add_child(this._reset);
     }
 
@@ -105,6 +195,7 @@ class WindowRow {
         this._pct.text = format(_('%d%% used'), Math.round(window.usedPct));
         setColorClass(this._pct, POPUP_PREFIX, color);
         this._reset.text = formatReset(window, now);
+        this._reset.visible = this._reset.text !== '';
     }
 
     _sizeFill() {
@@ -117,56 +208,44 @@ class WindowRow {
     }
 
     destroy() {
-        this._fill.destroy();
-        this._fill = null;
-        this._track.destroy();
-        this._track = null;
-        this._name.destroy();
-        this._name = null;
-        this._pct.destroy();
-        this._pct = null;
-        this._reset.destroy();
-        this._reset = null;
         this.actor.destroy();
         this.actor = null;
+        this._track = null;
+        this._fill = null;
     }
 }
 
-/** Popup section for one service. */
-class ServiceSection {
-    constructor(title) {
-        this.actor = new St.BoxLayout({...VERTICAL, style_class: 'ai-limits-service', x_expand: true});
+/** Popup card for one service. */
+class ServiceCard {
+    constructor(service) {
+        this.actor = new St.BoxLayout({...VERTICAL, style_class: `ai-limits-card ai-limits-card-${service}`, x_expand: true});
 
-        // The line between services; the popup hides it on the first visible one.
-        this._divider = new St.Widget({style_class: 'ai-limits-service-divider', x_expand: true});
-        this.actor.add_child(this._divider);
-
-        const header = new St.BoxLayout({style_class: 'ai-limits-service-header', x_expand: true});
-        this._plan = new St.Label({style_class: 'ai-limits-service-plan', y_align: Clutter.ActorAlign.CENTER});
-        header.add_child(new St.Label({text: title, style_class: 'ai-limits-service-name', y_align: Clutter.ActorAlign.CENTER}));
+        const header = new St.BoxLayout({style_class: 'ai-limits-card-header', x_expand: true});
+        header.add_child(new St.Widget({style_class: `ai-limits-brand ai-limits-brand-${service}`, y_align: Clutter.ActorAlign.CENTER}));
+        header.add_child(new St.Label({text: SERVICE_TITLES[service], style_class: 'ai-limits-card-name', y_align: Clutter.ActorAlign.CENTER}));
+        header.add_child(new St.Widget({x_expand: true}));
+        this._plan = new St.Label({style_class: 'ai-limits-plan', y_align: Clutter.ActorAlign.CENTER});
         header.add_child(this._plan);
         this.actor.add_child(header);
 
-        const body = new St.BoxLayout({...VERTICAL, style_class: 'ai-limits-service-body', x_expand: true});
-        this.actor.add_child(body);
-
         this._rows = {session: new WindowRow(windowTitle('session')), weekly: new WindowRow(windowTitle('weekly'))};
-        body.add_child(this._rows.session.actor);
-        body.add_child(this._rows.weekly.actor);
+        this.actor.add_child(this._rows.session.actor);
+        this.actor.add_child(this._rows.weekly.actor);
 
-        this._details = new St.BoxLayout({...VERTICAL, x_expand: true});
+        this._details = new St.BoxLayout({...VERTICAL, style_class: 'ai-limits-details', x_expand: true});
         this._extraRows = [];
-        body.add_child(this._details);
+        this.actor.add_child(this._details);
 
         this._message = new St.Label({style_class: 'ai-limits-error'});
         this._message.clutter_text.line_wrap = true;
         this._message.hide();
-        body.add_child(this._message);
+        this.actor.add_child(this._message);
     }
 
     update(entry, now) {
         const {usage, error} = entry;
         this._plan.text = usage ? formatPlan(usage.plan) : '';
+        this._plan.visible = this._plan.text !== '';
         // Antigravity reports equal groups, each shown as a block of its own
         // instead of the main pair of rows.
         const groups = usage?.groups ?? null;
@@ -191,20 +270,17 @@ class ServiceSection {
             for (const note of usage.notes)
                 this._addDetail(note, 'ai-limits-note');
         }
+        if (!usage && !error)
+            this._addDetail(entry.inflight ? _('Loading…') : _('Not updated yet'), 'ai-limits-note');
 
         // Transient errors (rate limit, network) are not worth a red line while
         // the last good numbers are still on screen; the footer says when we retry.
-        // A permanent error (HTTP 404, an unreadable answer) is shown too: it will not go away on retry.
         if (error && (error.needsUser || error.kind === 'http' || !usage)) {
             this._message.text = error.message;
             this._message.show();
         } else {
             this._message.hide();
         }
-    }
-
-    set dividerVisible(visible) {
-        this._divider.visible = visible;
     }
 
     _clearDetails() {
@@ -219,16 +295,11 @@ class ServiceSection {
         this._rows.session.destroy();
         this._rows.weekly.destroy();
         this._rows = null;
-        this._divider.destroy();
-        this._divider = null;
-        this._plan.destroy();
-        this._plan = null;
-        this._details.destroy();
-        this._details = null;
-        this._message.destroy();
-        this._message = null;
         this.actor.destroy();
         this.actor = null;
+        this._details = null;
+        this._message = null;
+        this._plan = null;
     }
 
     _addDetail(text, styleClass) {
@@ -253,6 +324,8 @@ class ServiceSection {
     }
 }
 
+/* ---------- Indicator ---------- */
+
 /** Panel button plus popup. Wraps a PanelMenu.Button instead of subclassing it. */
 class Indicator {
     constructor(extension, settings) {
@@ -260,21 +333,20 @@ class Indicator {
 
         this._extension = extension;
         this._settings = settings;
-        this._state = null;
         this._tickId = 0;
 
-        this._panelBox = new St.BoxLayout({style_class: 'ai-limits-panel'});
-        this._panelValues = {};
-        this._panelSeparators = {};
+        this._panelBox = new St.BoxLayout({style_class: 'ai-limits-panel', y_align: Clutter.ActorAlign.CENTER});
+        this._segments = {};
+        this._separators = {};
         for (const service of SERVICES) {
-            // One separator per service, shown only when something precedes it.
-            const separator = new St.Label({text: '/', y_align: Clutter.ActorAlign.CENTER});
+            // The plain look separates services with "/", shown only when something precedes it.
+            const separator = new St.Label({text: '/', style_class: 'ai-limits-sep', y_align: Clutter.ActorAlign.CENTER});
             separator.hide();
-            this._panelSeparators[service] = separator;
+            this._separators[service] = separator;
             this._panelBox.add_child(separator);
 
-            this._panelValues[service] = new St.Label({text: '--', style_class: 'ai-limits-panel-value', y_align: Clutter.ActorAlign.CENTER});
-            this._panelBox.add_child(this._panelValues[service]);
+            this._segments[service] = new PanelSegment(service);
+            this._panelBox.add_child(this._segments[service].actor);
         }
         this.button.add_child(this._panelBox);
 
@@ -297,21 +369,22 @@ class Indicator {
         item.remove_style_class_name('popup-inactive-menu-item');
         const box = new St.BoxLayout({...VERTICAL, style_class: 'ai-limits-popup', x_expand: true});
 
-        this._version = new St.Label({
-            text: `v${this._extension.metadata['version-name'] ?? this._extension.metadata.version}`,
-            style_class: 'ai-limits-version',
-            x_align: Clutter.ActorAlign.END,
-        });
-        box.add_child(this._version);
-
-        this._sections = {};
+        this._cards = {};
         for (const service of SERVICES) {
-            this._sections[service] = new ServiceSection(SERVICE_TITLES[service]);
-            box.add_child(this._sections[service].actor);
+            this._cards[service] = new ServiceCard(service);
+            box.add_child(this._cards[service].actor);
         }
 
-        this._footer = new St.Label({style_class: 'ai-limits-footer', text: _('Not updated yet')});
-        box.add_child(this._footer);
+        const footer = new St.BoxLayout({style_class: 'ai-limits-footer', x_expand: true});
+        this._footer = new St.Label({text: _('Not updated yet'), x_expand: true, y_align: Clutter.ActorAlign.CENTER});
+        this._footer.clutter_text.line_wrap = true;
+        footer.add_child(this._footer);
+        footer.add_child(new St.Label({
+            text: `v${this._extension.metadata['version-name'] ?? this._extension.metadata.version}`,
+            style_class: 'ai-limits-version',
+            y_align: Clutter.ActorAlign.CENTER,
+        }));
+        box.add_child(footer);
 
         const menu = this.button.menu;
         item.add_child(box);
@@ -327,70 +400,81 @@ class Indicator {
         menu.addMenuItem(prefs);
     }
 
-    update(state) {
-        this._state = state;
-        this._render();
-    }
-
-    _render() {
-        if (!this._state)
+    render() {
+        const state = this._extension.usageState;
+        if (!state)
             return;
 
         const now = Date.now();
-        const valueMode = this._settings.get_string('panel-value');
-        const colors = this._settings.get_boolean('color-thresholds');
+        const capsule = this._settings.get_string('panel-style') === 'capsule';
+        const options = {
+            capsule,
+            valueMode: this._settings.get_string('panel-value'),
+            colors: this._settings.get_boolean('color-thresholds'),
+        };
 
-        for (const service of SERVICES) {
-            const show = this._settings.get_boolean(SHOW_SETTINGS[service]);
-            const label = this._panelValues[service];
-            label.visible = show;
-            this._sections[service].actor.visible = show;
-            if (!show)
-                continue;
-
-            const entry = this._state[service];
-            const pick = pickPanelWindow(entry.usage, this._settings.get_string(PANEL_MODE_SETTINGS[service]));
-            const needsUser = entry.error?.needsUser ?? false;
-            if (pick) {
-                // Keep the last known number through transient errors, just dimmed.
-                const value = valueMode === 'used' ? pick.window.usedPct : pick.window.remainingPct;
-                label.text = `${Math.round(value)}`;
-                label.opacity = entry.error ? STALE_OPACITY : 255;
-                setColorClass(label, PANEL_PREFIX, colors ? colorFor(pick.window.remainingPct) : null);
-            } else {
-                // '?' needs the user (sign in, fix the path); '…' will sort itself out (rate limit, network).
-                label.text = needsUser ? '?' : entry.error || entry.inflight ? '…' : '--';
-                label.opacity = 255;
-                setColorClass(label, PANEL_PREFIX, needsUser && colors ? 'red' : null);
-            }
-            this._sections[service].update(entry, now);
+        if (capsule) {
+            this._panelBox.add_style_class_name('ai-limits-capsule');
+            this._panelBox.remove_style_class_name('ai-limits-plain');
+        } else {
+            this._panelBox.add_style_class_name('ai-limits-plain');
+            this._panelBox.remove_style_class_name('ai-limits-capsule');
         }
 
         let shown = 0;
         for (const service of SERVICES) {
-            const visibleHere = this._panelValues[service].visible;
-            this._panelSeparators[service].visible = visibleHere && shown > 0;
-            this._sections[service].dividerVisible = visibleHere && shown > 0;
-            if (visibleHere)
-                shown++;
-        }
+            const show = this._settings.get_boolean(SHOW_SETTINGS[service]);
+            const segment = this._segments[service];
+            segment.actor.visible = show;
+            this._cards[service].actor.visible = show;
+            this._separators[service].visible = show && !capsule && shown > 0;
+            if (!show)
+                continue;
+            shown++;
 
-        this._footer.text = this._footerText(now);
+            const entry = state[service];
+            const mode = this._settings.get_string(PANEL_MODE_SETTINGS[service]);
+            const picks = panelWindows(entry.usage, mode);
+            segment.update(picks, this._mark(entry), {
+                ...options,
+                both: mode === 'both',
+                // Keep the last known numbers through transient errors, just dimmed.
+                stale: picks.length > 0 && entry.error !== null,
+            });
+            this._cards[service].update(entry, now);
+        }
+        // Nothing to show at all: keep the button clickable so the settings stay reachable.
+        this._panelBox.visible = shown > 0;
+        if (shown === 0 && !this._emptyIcon) {
+            this._emptyIcon = new St.Icon({icon_name: 'dialog-information-symbolic', style_class: 'system-status-icon'});
+            this.button.add_child(this._emptyIcon);
+        }
+        this._emptyIcon?.set_visible(shown === 0);
+
+        this._footer.text = this._footerText(state, now);
     }
 
-    _footerText(now) {
+    /** '?' needs the user (sign in, fix the path); '…' will sort itself out (rate limit, network). */
+    _mark(entry) {
+        if (entry.error?.needsUser)
+            return {text: '?', color: 'red'};
+        if (entry.error || entry.inflight)
+            return {text: '…', color: null};
+        return {text: '--', color: null};
+    }
+
+    _footerText(state, now) {
         const visible = SERVICES.filter(service => this._settings.get_boolean(SHOW_SETTINGS[service]));
         const parts = [];
-        if (visible.some(service => this._state[service].inflight)) {
+        if (visible.some(service => state[service].inflight)) {
             parts.push(_('Updating…'));
         } else {
-            const last = Math.max(0, ...visible.map(service => this._state[service].succeededAt));
+            const last = Math.max(0, ...visible.map(service => state[service].succeededAt));
             // Translators: "Updated 2m ago"
             parts.push(format(_('Updated %s'), formatAgo(last, now)));
         }
-        // Each service backs off on its own; say which one waits and until when.
         for (const service of visible) {
-            const entry = this._state[service];
+            const entry = state[service];
             if (entry.backoffUntil <= now)
                 continue;
             const when = formatClock(entry.backoffUntil, now);
@@ -406,7 +490,7 @@ class Indicator {
     _startTick() {
         this._stopTick();
         this._tickId = GLib.timeout_add_seconds(GLib.PRIORITY_DEFAULT, 10, () => {
-            this._render();
+            this.render();
             return GLib.SOURCE_CONTINUE;
         });
     }
@@ -424,21 +508,17 @@ class Indicator {
             this.button.menu.disconnect(this._openStateId);
             this._openStateId = 0;
         }
-        for (const service of SERVICES)
-            this._sections[service].destroy();
-        this._sections = null;
-        this._footer.destroy();
+        for (const service of SERVICES) {
+            this._cards[service].destroy();
+            this._segments[service].destroy();
+        }
+        this._cards = null;
+        this._segments = null;
+        this._separators = null;
         this._footer = null;
-        this._version.destroy();
-        this._version = null;
-        for (const service of SERVICES)
-            this._panelValues[service].destroy();
-        this._panelValues = null;
-        for (const service of SERVICES)
-            this._panelSeparators[service].destroy();
-        this._panelSeparators = null;
-        this._panelBox.destroy();
+        this._emptyIcon = null;
         this._panelBox = null;
+        // Destroying the button also removes it from Main.panel.statusArea.
         this.button.destroy();
         this.button = null;
         this._extension = null;
@@ -446,12 +526,15 @@ class Indicator {
     }
 }
 
+/* ---------- Extension ---------- */
+
 export default class AiLimitsExtension extends Extension {
     enable() {
         setTranslator(this);
         this._settings = this.getSettings();
         this._interface = new Gio.Settings({schema_id: 'org.gnome.desktop.interface'});
         setClockFormat(this._interface.get_string('clock-format'));
+
         this._http = new Http();
         this._subprocess = new Subprocess();
         this._providers = {
@@ -466,41 +549,35 @@ export default class AiLimitsExtension extends Extension {
             antigravity: new AntigravityProvider(this._subprocess),
         };
 
-        this._state = {};
+        this.usageState = {};
         for (const service of SERVICES)
-            this._state[service] = newServiceState();
+            this.usageState[service] = newServiceState();
         this._timerId = 0;
 
         this._addIndicator();
 
         const refetch = () => {
-            this._indicator?.update(this._state); // hide or show a service right away
+            this._render();
             this.refresh({force: true});
         };
-        const rerender = () => this._indicator?.update(this._state);
+        const rerender = () => this._render();
         this._settingsIds = [
             this._settings.connect('changed::refresh-interval-seconds', () => this._schedule()),
             this._settings.connect('changed::panel-position', () => {
                 this._removeIndicator();
                 this._addIndicator();
             }),
-            this._settings.connect('changed::claude-refresh-interval-seconds', refetch),
-            this._settings.connect('changed::antigravity-refresh-interval-seconds', refetch),
-            this._settings.connect('changed::show-antigravity', refetch),
-            this._settings.connect('changed::antigravity-panel-window', rerender),
-            this._settings.connect('changed::codex-auth-path', refetch),
-            this._settings.connect('changed::claude-credentials-path', refetch),
-            this._settings.connect('changed::auto-refresh-tokens', refetch),
-            this._settings.connect('changed::show-codex', refetch),
-            this._settings.connect('changed::show-claude', refetch),
-            this._settings.connect('changed::codex-panel-window', rerender),
-            this._settings.connect('changed::claude-panel-window', rerender),
-            this._settings.connect('changed::panel-value', rerender),
-            this._settings.connect('changed::color-thresholds', rerender),
+            ...['claude-refresh-interval-seconds', 'antigravity-refresh-interval-seconds',
+                'codex-auth-path', 'claude-credentials-path', 'auto-refresh-tokens',
+                'show-codex', 'show-claude', 'show-antigravity']
+                .map(key => this._settings.connect(`changed::${key}`, refetch)),
+            ...['codex-panel-window', 'claude-panel-window', 'antigravity-panel-window',
+                'panel-value', 'panel-style', 'color-thresholds']
+                .map(key => this._settings.connect(`changed::${key}`, rerender)),
         ];
         this._interfaceId = this._interface.connect('changed::clock-format', () => {
             setClockFormat(this._interface.get_string('clock-format'));
-            rerender();
+            this._render();
         });
 
         this.refresh({force: true});
@@ -528,7 +605,7 @@ export default class AiLimitsExtension extends Extension {
         this._subprocess?.dispose();
         this._subprocess = null;
         this._providers = null;
-        this._state = null;
+        this.usageState = null;
         this._settings = null;
         setTranslator(null);
     }
@@ -540,13 +617,16 @@ export default class AiLimitsExtension extends Extension {
         this._indicator = new Indicator(this, this._settings);
         Main.panel.addToStatusArea(this.uuid, this._indicator.button,
             container ? container.get_n_children() : 0, box);
-        this._indicator.update(this._state);
+        this._render();
     }
 
-    /** Destroying the button also removes it from Main.panel.statusArea. */
     _removeIndicator() {
         this._indicator?.destroy();
         this._indicator = null;
+    }
+
+    _render() {
+        this._indicator?.render();
     }
 
     _schedule() {
@@ -569,19 +649,17 @@ export default class AiLimitsExtension extends Extension {
 
     /**
      * Ask the visible services that are due. Each one is fetched and drawn on
-     * its own, so a slow Antigravity CLI does not hold back the other numbers,
-     * and each one backs off on its own: Claude answering 429 does not slow
-     * Codex down.
+     * its own, so a slow Antigravity CLI does not hold back the other numbers.
      * manual: the user opened the popup — skipped when data is very fresh.
      * force:  "Refresh now" or a settings change — ignores gaps and backoff.
      */
     refresh({manual = false, force = false} = {}) {
-        if (!this._state)
+        if (!this.usageState)
             return;
 
         const now = Date.now();
         if (manual && !force) {
-            const last = Math.max(...SERVICES.map(service => this._state[service].fetchedAt));
+            const last = Math.max(...SERVICES.map(service => this.usageState[service].fetchedAt));
             if (now - last < MIN_MANUAL_GAP_MS)
                 return;
         }
@@ -591,15 +669,15 @@ export default class AiLimitsExtension extends Extension {
                 continue;
             const gapSetting = MIN_GAP_SETTINGS[service];
             const minGapMs = gapSetting ? this._settings.get_int(gapSetting) * 1000 : 0;
-            if (shouldFetch(this._state[service], {now, force, minGapMs}))
+            if (shouldFetch(this.usageState[service], {now, force, minGapMs}))
                 this._fetch(service);
         }
     }
 
     async _fetch(service) {
-        const entry = this._state[service];
+        const entry = this.usageState[service];
         entry.inflight = true;
-        this._indicator?.update(this._state);
+        this._render();
 
         let result;
         try {
@@ -608,7 +686,7 @@ export default class AiLimitsExtension extends Extension {
             result = {error: ProviderError.from(error)};
         }
 
-        if (this._state?.[service] !== entry)
+        if (this.usageState?.[service] !== entry)
             return; // disabled (or re-enabled) while the request was in flight
 
         recordResult(entry, result, {now: Date.now(), baseSeconds: this._baseSeconds(service)});
@@ -618,6 +696,6 @@ export default class AiLimitsExtension extends Extension {
                 console.warn(`[AI Limits] ${service}: ${result.error.message}`);
             entry.loggedError = result.error.message;
         }
-        this._indicator?.update(this._state);
+        this._render();
     }
 }

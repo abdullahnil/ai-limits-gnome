@@ -4,13 +4,19 @@ A GNOME Shell extension that shows how much of your **Codex**, **Claude** and
 **Antigravity** (Gemini) usage limits is left, right in the top bar. Click it for the 5-hour and weekly
 windows, their reset times, model-specific limits and credits.
 
-The panel reads `72 / 40`: Codex first, then Claude, each a percentage of the
-window you choose (left or used, your pick). Turn on Antigravity and it becomes
-a third number, `72 / 40 / 85`. The popup and the settings:
+The top bar reads `65 / 59 / 31`: Codex, Claude and Antigravity, each the
+percentage left (or used, your pick) of the window you choose, or both windows
+side by side (`59·82`). Switch to the *capsule* look for one pill per service,
+framed in the service's colour (Codex silver, Claude orange, Antigravity blue),
+where `5h 59 7d 82` is 59 % of the 5-hour and 82 % of the weekly Claude limit.
+The indicator can sit on the left, in the middle or on the right of the top
+bar, and follows the light and dark styles.
+
+![Top bar: capsule look above, plain look below](docs/panel.png)
 
 | Popup | Settings |
 |:---:|:---:|
-| ![Popup: Codex and Claude 5-hour and weekly windows with reset times](docs/popup.png) | ![Settings: panel window per service, refresh, login file paths](docs/settings.png) |
+| ![Popup: a card per service with 5-hour and weekly windows, reset times and model limits](docs/popup.png) | ![Settings: position, look, the windows each service shows](docs/settings.png) |
 
 No extra sign-in and no accounts: the extension reads the login files that the
 **Codex CLI** and **Claude Code** already keep on disk and asks the same usage
@@ -121,10 +127,11 @@ CLAUDE_CONFIG_DIR=$HOME/.claude-work claude auth login
 | Setting | Meaning |
 |---|---|
 | Position | Left, center or right part of the top bar (default right). |
-| Codex number / Claude number / Antigravity number | Which window the panel number reflects: the 5-hour window, the weekly window, or whichever has less left. |
+| Look | *Plain* (default): just the numbers. *Capsule*: a framed pill per service, with `5h` / `7d` tags when both windows are shown. |
 | Panel value | Percent left (default) or percent used. The popup always shows percent used, like the official usage pages. |
 | Color the numbers | Green above 50 % left, yellow from 20 %, red below. |
 | Show Codex / Show Claude / Show Antigravity | Hide a service you do not use. Antigravity is off by default, because reading its quota runs the CLI. |
+| Codex numbers / Claude numbers / Antigravity numbers | What the panel shows for the service: both windows side by side, the 5-hour window, the weekly window, or whichever has less left. |
 | Refresh interval | Seconds between automatic updates (default 60). Opening the popup always fetches fresh data. |
 | Claude refresh interval | Claude's usage endpoint rate-limits frequent polling, so Claude is asked at most this often (default 180). *Refresh now* always asks immediately. |
 | Antigravity refresh interval | Reading Antigravity quota starts its command-line tool, which takes a few seconds, so it is asked at most this often (default 300). |
@@ -248,6 +255,7 @@ extension/            what gets packaged
   lib/http.js         fetch on top of libsoup 3
   lib/files.js        JSON read / atomic private write
   lib/auth.js         login file locations and token parsing
+  stylesheet.css      dark top bar (default); stylesheet-light.css for the light style
 po/                   translations (gettext); add a language with msginit
 tests/                gjs unit tests, run with `make test`
 fixtures/             sample API responses used by the tests

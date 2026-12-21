@@ -1,0 +1,44 @@
+/* Light top bar (GNOME 47+ with the light style): the base sheet, with dark
+   text and darker number colours so the panel stays readable. GNOME loads
+   only one sheet per extension, hence the import. */
+@import url("stylesheet.css");
+
+.ai-limits-capsule {
+    background-color: rgba(0, 0, 0, 0.06);
+}
+
+.ai-limits-capsule .ai-limits-segment {
+    border-color: rgba(0, 0, 0, 0.35);
+    background-color: rgba(0, 0, 0, 0.03);
+}
+
+.ai-limits-capsule .ai-limits-seg-claude {
+    border-color: #c4623f;
+    background-color: rgba(217, 119, 87, 0.14);
+}
+
+.ai-limits-capsule .ai-limits-seg-codex {
+    border-color: rgba(0, 0, 0, 0.45);
+    background-color: rgba(0, 0, 0, 0.05);
+}
+
+.ai-limits-capsule .ai-limits-seg-antigravity {
+    border-color: #3584e4;
+    background-color: rgba(53, 132, 228, 0.12);
+}
+
+.panel-button:hover .ai-limits-capsule,
+.panel-button:active .ai-limits-capsule,
+.panel-button:checked .ai-limits-capsule {
+    background-color: rgba(0, 0, 0, 0.1);
+}
+
+.ai-limits-tag,
+.ai-limits-sep,
+.ai-limits-dot-sep {
+    color: rgba(0, 0, 0, 0.55);
+}
+
+.ai-limits-green { color: #1b7f4c; }
+.ai-limits-yellow { color: #946300; }
+.ai-limits-red { color: #c01c28; }

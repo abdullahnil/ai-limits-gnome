@@ -25,10 +25,11 @@
         <choice value="session"/>
         <choice value="weekly"/>
         <choice value="lowest"/>
+        <choice value="both"/>
       </choices>
       <default>'weekly'</default>
       <summary>Antigravity window shown in the panel</summary>
-      <description>Which Antigravity limit the panel number reflects: the 5-hour window, the weekly window, or whichever has the least left.</description>
+      <description>Which Antigravity limit the panel shows: the 5-hour window, the weekly window, whichever has the least left, or both windows side by side.</description>
     </key>
     <key name="show-antigravity" type="b">
       <default>false</default>
@@ -40,20 +41,22 @@
         <choice value="session"/>
         <choice value="weekly"/>
         <choice value="lowest"/>
+        <choice value="both"/>
       </choices>
       <default>'session'</default>
       <summary>Codex window shown in the panel</summary>
-      <description>Which Codex limit the panel number reflects: the 5-hour window, the weekly window, or whichever has the least left.</description>
+      <description>Which Codex limit the panel shows: the 5-hour window, the weekly window, whichever has the least left, or both windows side by side.</description>
     </key>
     <key name="claude-panel-window" type="s">
       <choices>
         <choice value="session"/>
         <choice value="weekly"/>
         <choice value="lowest"/>
+        <choice value="both"/>
       </choices>
       <default>'session'</default>
       <summary>Claude window shown in the panel</summary>
-      <description>Which Claude limit the panel number reflects: the 5-hour window, the weekly window, or whichever has the least left.</description>
+      <description>Which Claude limit the panel shows: the 5-hour window, the weekly window, whichever has the least left, or both windows side by side.</description>
     </key>
     <key name="panel-position" type="s">
       <choices>
@@ -64,6 +67,15 @@
       <default>'right'</default>
       <summary>Position in the top bar</summary>
       <description>Which part of the top bar holds the indicator: left, center or right.</description>
+    </key>
+    <key name="panel-style" type="s">
+      <choices>
+        <choice value="capsule"/>
+        <choice value="plain"/>
+      </choices>
+      <default>'plain'</default>
+      <summary>Top bar look</summary>
+      <description>capsule: one pill per service, framed in the service's colour, with a short tag in front of each number. plain: just the numbers, "72 / 40".</description>
     </key>
     <key name="panel-value" type="s">
       <choices>

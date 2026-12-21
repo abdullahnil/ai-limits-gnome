@@ -9,6 +9,7 @@ import {
     normalizeAntigravity,
     normalizeClaude,
     normalizeCodex,
+    panelWindows,
     pickPanelWindow,
     setClockFormat,
 } from '../extension/lib/model.js';
@@ -95,6 +96,12 @@ const now = Date.now();
 check(formatReset({resetsAt: now - 1000}, now) === 'reset pending', 'past reset');
 check(formatReset({resetsAt: now + 3_600_000}, now).startsWith('resets in 1h 0m ('), 'future reset');
 check(formatReset({resetsAt: null}, now) === '', 'no reset');
+
+// panelWindows: "both" lists what exists, in order; other modes pick one.
+check(panelWindows(plus, 'both').map(p => p.kind).join() === 'session,weekly', 'both: session then weekly');
+check(panelWindows(pro, 'both').map(p => p.kind).join() === 'weekly', 'both: only the window that exists');
+check(panelWindows(plus, 'weekly').length === 1 && panelWindows(plus, 'weekly')[0].kind === 'weekly', 'single mode');
+check(panelWindows(null, 'both').length === 0 && panelWindows(null, 'session').length === 0, 'no usage, no windows');
 
 // Clock format follows the desktop setting.
 const at = GLib.DateTime.new_local(2026, 12, 21, 15, 5, 0).to_unix() * 1000;

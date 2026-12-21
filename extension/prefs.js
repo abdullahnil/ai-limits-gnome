@@ -18,18 +18,23 @@ import {_, format, setTranslator} from './lib/i18n.js';
 
 // Built on demand: the labels must be translated after setTranslator().
 const windowChoices = () => [
+    ['both', _('Both windows')],
     ['session', _('5-hour window')],
     ['weekly', _('Weekly window')],
     ['lowest', _('Whichever has less left')],
+];
+const valueChoices = () => [
+    ['remaining', _('Percent left')],
+    ['used', _('Percent used')],
 ];
 const positionChoices = () => [
     ['left', _('Left')],
     ['center', _('Center')],
     ['right', _('Right')],
 ];
-const valueChoices = () => [
-    ['remaining', _('Percent left')],
-    ['used', _('Percent used')],
+const styleChoices = () => [
+    ['capsule', _('Capsule')],
+    ['plain', _('Plain numbers')],
 ];
 
 function comboRow(settings, key, title, subtitle, choices) {
@@ -128,20 +133,24 @@ export default class AiLimitsPreferences extends ExtensionPreferences {
         const settings = this.getSettings();
         const page = new Adw.PreferencesPage({title: 'AI Limits', icon_name: 'preferences-system-symbolic'});
 
+        const look = new Adw.PreferencesGroup({title: _('Appearance')});
+        look.add(comboRow(settings, 'panel-position', _('Position'), _('Where the indicator sits in the top bar'), positionChoices()));
+        look.add(comboRow(settings, 'panel-style', _('Look'), _('Capsule frames each service in its colour: Claude orange, Codex silver, Antigravity blue'), styleChoices()));
+        look.add(comboRow(settings, 'panel-value', _('Panel value'), _('The popup always shows percent used'), valueChoices()));
+        look.add(switchRow(settings, 'color-thresholds', _('Color the numbers'), _('Green above 50% left, yellow from 20%, red below')));
+        page.add(look);
+
         const panel = new Adw.PreferencesGroup({
-            title: _('Panel'),
-            description: _('The panel shows "Codex / Claude / Antigravity" as percentages of the chosen window.'),
+            title: _('Services'),
+            description: _('Which limits each service shows in the top bar. "Both windows" shows the 5-hour and the weekly number side by side.'),
         });
-        panel.add(comboRow(settings, 'panel-position', _('Position'), _('Where the indicator sits in the top bar'), positionChoices()));
-        panel.add(comboRow(settings, 'codex-panel-window', _('Codex number'), _('Which Codex limit the panel number reflects'), windowChoices()));
-        panel.add(comboRow(settings, 'claude-panel-window', _('Claude number'), _('Which Claude limit the panel number reflects'), windowChoices()));
-        panel.add(comboRow(settings, 'antigravity-panel-window', _('Antigravity number'), _('Which Antigravity limit the panel number reflects'), windowChoices()));
-        panel.add(comboRow(settings, 'panel-value', _('Panel value'), _('The popup always shows percent used'), valueChoices()));
-        panel.add(switchRow(settings, 'color-thresholds', _('Color the numbers'), _('Green above 50% left, yellow from 20%, red below')));
-        panel.add(switchRow(settings, 'show-codex', _('Show Codex'), null));
         panel.add(switchRow(settings, 'show-claude', _('Show Claude'), null));
+        panel.add(comboRow(settings, 'claude-panel-window', _('Claude numbers'), _('Which Claude limits the panel shows'), windowChoices()));
+        panel.add(switchRow(settings, 'show-codex', _('Show Codex'), null));
+        panel.add(comboRow(settings, 'codex-panel-window', _('Codex numbers'), _('Which Codex limits the panel shows'), windowChoices()));
         panel.add(switchRow(settings, 'show-antigravity', _('Show Antigravity'),
             _('Off by default: reading Antigravity quota runs its command-line tool, which takes a few seconds')));
+        panel.add(comboRow(settings, 'antigravity-panel-window', _('Antigravity numbers'), _('Which Antigravity limits the panel shows'), windowChoices()));
         page.add(panel);
 
         const refresh = new Adw.PreferencesGroup({title: _('Refresh')});

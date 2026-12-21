@@ -1,117 +1,191 @@
-/* Panel */
-.ai-limits-panel {
+/* ---------- Top bar ---------- */
+
+/* Capsule look: [ (5h 96 7d 81) (72) ] — one framed pill per service,
+   in the service's colour: Claude orange, Codex silver, Antigravity blue. */
+.ai-limits-capsule {
+    spacing: 3px;
+    padding: 2px;
+    border-radius: 99px;
+    background-color: rgba(255, 255, 255, 0.08);
+}
+
+.ai-limits-capsule .ai-limits-segment {
+    spacing: 4px;
+    padding: 0 7px;
+    border-radius: 99px;
+    border: 1.5px solid rgba(255, 255, 255, 0.45);
+    background-color: rgba(255, 255, 255, 0.04);
+    transition-duration: 150ms;
+}
+
+.ai-limits-capsule .ai-limits-seg-claude {
+    border-color: #d97757;
+    background-color: rgba(217, 119, 87, 0.16);
+}
+
+.ai-limits-capsule .ai-limits-seg-codex {
+    border-color: rgba(255, 255, 255, 0.6);
+    background-color: rgba(255, 255, 255, 0.08);
+}
+
+.ai-limits-capsule .ai-limits-seg-antigravity {
+    border-color: #62a0ea;
+    background-color: rgba(98, 160, 234, 0.16);
+}
+
+.panel-button:hover .ai-limits-capsule,
+.panel-button:active .ai-limits-capsule,
+.panel-button:checked .ai-limits-capsule {
+    background-color: rgba(255, 255, 255, 0.14);
+}
+
+.ai-limits-capsule .ai-limits-panel-value {
+    font-size: 0.9em;
+}
+
+/* Plain look: "72 / 40", as before. */
+.ai-limits-plain {
+    spacing: 1px;
+}
+
+.ai-limits-plain .ai-limits-segment {
     spacing: 1px;
 }
 
 .ai-limits-panel-value {
     font-weight: bold;
+    font-feature-settings: "tnum";
+}
+
+.ai-limits-tag {
+    font-size: 0.72em;
+    font-weight: bold;
+    color: rgba(255, 255, 255, 0.6);
+}
+
+.ai-limits-sep,
+.ai-limits-dot-sep {
+    color: rgba(255, 255, 255, 0.6);
 }
 
 .ai-limits-green { color: #57e389; }
 .ai-limits-yellow { color: #f8e45c; }
 .ai-limits-red { color: #ff7b63; }
 
-/* Popup */
+/* ---------- Popup ---------- */
+
 .ai-limits-popup {
-    spacing: 14px;
-    min-width: 360px;
-    padding: 4px 2px;
+    spacing: 8px;
+    min-width: 340px;
+    padding: 2px 0;
 }
 
-.ai-limits-version {
-    font-size: 0.8em;
-    color: rgba(128, 128, 128, 1);
+/* One card per service; the coloured dot in the header says which. */
+.ai-limits-card {
+    spacing: 8px;
+    padding: 10px 12px 12px 12px;
+    border-radius: 12px;
+    background-color: rgba(128, 128, 128, 0.1);
 }
 
-.ai-limits-service {
-    spacing: 5px;
-}
-
-.ai-limits-service-header {
+.ai-limits-card-header {
     spacing: 8px;
 }
 
-.ai-limits-service-name {
+.ai-limits-brand {
+    width: 10px;
+    height: 10px;
+    border-radius: 5px;
+}
+
+.ai-limits-brand-claude { background-color: #d97757; }
+.ai-limits-brand-codex { background-color: rgba(128, 128, 128, 0.9); }
+.ai-limits-brand-antigravity { background-color: #62a0ea; }
+
+.ai-limits-card-name {
     font-weight: bold;
-    font-size: 1.25em;
-    color: #3584e4;
+    font-size: 1.1em;
 }
 
-.ai-limits-service-body {
-    spacing: 5px;
-    padding-left: 14px;
-}
-
-.ai-limits-service-plan {
-    font-size: 0.9em;
+.ai-limits-plan {
+    font-size: 0.8em;
+    font-weight: bold;
+    padding: 1px 8px;
+    border-radius: 99px;
+    background-color: rgba(128, 128, 128, 0.2);
 }
 
 .ai-limits-row {
-    spacing: 10px;
+    spacing: 4px;
 }
 
 .ai-limits-row-name {
-    min-width: 52px;
+    font-size: 0.95em;
+}
+
+.ai-limits-row-pct {
+    font-weight: bold;
+    font-size: 0.95em;
+    font-feature-settings: "tnum";
 }
 
 .ai-limits-track {
-    width: 110px;
-    height: 7px;
-    border-radius: 4px;
-    background-color: rgba(128, 128, 128, 0.35);
+    height: 6px;
+    border-radius: 3px;
+    background-color: rgba(128, 128, 128, 0.25);
 }
 
 .ai-limits-fill {
-    height: 7px;
-    border-radius: 4px;
+    height: 6px;
+    border-radius: 3px;
 }
 
-.ai-limits-pct-green { color: #26a269; }
-.ai-limits-pct-yellow { color: #c98a00; }
-.ai-limits-pct-red { color: #c01c28; }
+/* Mid tones that stay readable on both light and dark popups. */
+.ai-limits-pct-green { color: #2ec27e; }
+.ai-limits-pct-yellow { color: #e5a50a; }
+.ai-limits-pct-red { color: #e66161; }
 
-.ai-limits-bg-green { background-color: #26a269; }
+.ai-limits-bg-green { background-color: #2ec27e; }
 .ai-limits-bg-yellow { background-color: #e5a50a; }
-.ai-limits-bg-red { background-color: #c01c28; }
-
-.ai-limits-row-pct {
-    min-width: 68px;
-    font-weight: bold;
-}
+.ai-limits-bg-red { background-color: #e01b24; }
 
 .ai-limits-row-reset {
-    font-size: 0.9em;
+    font-size: 0.85em;
+    color: rgba(128, 128, 128, 1);
 }
 
-.ai-limits-service-divider {
-    height: 1px;
-    margin-bottom: 10px;
-    background-color: rgba(128, 128, 128, 0.35);
+.ai-limits-details {
+    spacing: 6px;
 }
 
 .ai-limits-extra-name {
     font-weight: bold;
-    font-size: 0.95em;
-    padding-top: 8px;
+    font-size: 0.9em;
+    padding-top: 6px;
 }
 
 .ai-limits-models {
-    font-size: 0.85em;
+    font-size: 0.82em;
     color: rgba(128, 128, 128, 1);
-    padding-bottom: 2px;
 }
 
 .ai-limits-note {
-    font-size: 0.9em;
-    padding-top: 4px;
+    font-size: 0.88em;
+    color: rgba(128, 128, 128, 1);
 }
 
 .ai-limits-error {
-    color: #c01c28;
+    color: #e66161;
     font-size: 0.9em;
 }
 
 .ai-limits-footer {
+    spacing: 8px;
+    padding: 2px 4px 0 4px;
+    font-size: 0.85em;
+}
+
+.ai-limits-version {
     font-size: 0.9em;
-    padding-top: 2px;
+    color: rgba(128, 128, 128, 1);
 }

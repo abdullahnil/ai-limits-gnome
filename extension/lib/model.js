@@ -273,6 +273,21 @@ export function pickPanelWindow(usage, mode) {
     return null;
 }
 
+/**
+ * The windows the panel shows for one service, in display order. `both` lists
+ * whichever of the 5-hour and weekly windows exist; every other mode is the
+ * single window pickPanelWindow() chooses.
+ */
+export function panelWindows(usage, mode) {
+    if (mode === 'both') {
+        return ['session', 'weekly']
+            .filter(kind => usage?.[kind])
+            .map(kind => ({window: usage[kind], kind, fallback: false}));
+    }
+    const pick = pickPanelWindow(usage, mode);
+    return pick ? [pick] : [];
+}
+
 export function colorFor(remainingPct) {
     if (remainingPct < 20)
         return 'red';
