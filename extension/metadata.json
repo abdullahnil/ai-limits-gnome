@@ -2,8 +2,8 @@
   "uuid": "ai-limits@abdullahnil.github.io",
   "name": "AI Limits",
   "description": "Shows how much of your Codex, Claude and Antigravity (Gemini) usage limits is left, right in the top panel. Click for the 5-hour and weekly windows and their reset times. Codex and Claude are read from their local login files; Antigravity is optional and reads its CLI.",
-  "version": 12,
-  "version-name": "1.2.3",
+  "version": 13,
+  "version-name": "1.3.0",
   "shell-version": [
     "46",
     "47",
