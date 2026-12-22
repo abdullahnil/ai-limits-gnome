@@ -46,18 +46,18 @@ no limits to show and are not supported.
 
 ### From a release zip
 
-Download `ai-limits@igor.lysenko.shell-extension.zip` from the
+Download `ai-limits@abdullahnil.github.io.shell-extension.zip` from the
 [releases page](https://github.com/ilysenko/ai-limits-gnome/releases), then:
 
 ```bash
-gnome-extensions install --force ai-limits@igor.lysenko.shell-extension.zip
+gnome-extensions install --force ai-limits@abdullahnil.github.io.shell-extension.zip
 ```
 
 Log out and back in (GNOME on Wayland cannot load a new extension into a
 running session), then enable it:
 
 ```bash
-gnome-extensions enable ai-limits@igor.lysenko
+gnome-extensions enable ai-limits@abdullahnil.github.io
 ```
 
 The numbers appear in the top bar within a few seconds.
@@ -104,7 +104,7 @@ claude auth status
 
 ## Login files in other locations
 
-Open the settings (`gnome-extensions prefs ai-limits@igor.lysenko`, or
+Open the settings (`gnome-extensions prefs ai-limits@abdullahnil.github.io`, or
 *Settings…* in the popup) and fill in **Login files**:
 
 - **Codex auth.json** — any file in the Codex CLI `auth.json` format.
@@ -230,7 +230,7 @@ make pot        # refresh po/ai-limits.pot and merge it into the translations
 make install    # symlink into the user extensions directory, compile schema and translations
 make enable     # enable in the running session (after a re-login)
 make reload     # hot-swap the running extension; needs Looking Glass "Unsafe Mode"
-make pack       # build dist/ai-limits@igor.lysenko.shell-extension.zip
+make pack       # build dist/ai-limits@abdullahnil.github.io.shell-extension.zip
 ```
 
 `make reload` copies the source into a fresh directory and asks GNOME Shell to

@@ -7,7 +7,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: ai-limits\n"
-"Report-Msgid-Bugs-To: https://github.com/ilysenko/ai-limits-gnome/issues\n"
+"Report-Msgid-Bugs-To: https://github.com/abdullahnil/ai-limits-gnome/issues\n"
 "POT-Creation-Date: 2026-12-21 02:53+0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"

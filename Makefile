@@ -1,4 +1,4 @@
-UUID    := ai-limits@igor.lysenko
+UUID    := ai-limits@abdullahnil.github.io
 EXT_DIR := $(HOME)/.local/share/gnome-shell/extensions/$(UUID)
 SRC     := $(CURDIR)/extension
 
@@ -24,7 +24,7 @@ locale:
 pot:
 	xgettext --from-code=UTF-8 --language=JavaScript --keyword=_ --keyword=ngettext:1,2 \
 		--add-comments=Translators --package-name=$(DOMAIN) \
-		--msgid-bugs-address=https://github.com/ilysenko/ai-limits-gnome/issues \
+		--msgid-bugs-address=https://github.com/abdullahnil/ai-limits-gnome/issues \
 		-o po/$(DOMAIN).pot $(JS)
 	@for po in $(PO); do msgmerge --quiet --update --backup=none $$po po/$(DOMAIN).pot; done
 
