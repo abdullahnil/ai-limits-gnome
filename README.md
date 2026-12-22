@@ -4,6 +4,24 @@ A GNOME Shell extension that shows how much of your **Codex**, **Claude** and
 **Antigravity** (Gemini) usage limits is left, right in the top bar. Click it for the 5-hour and weekly
 windows, their reset times, model-specific limits and credits.
 
+> **This is a fork** of [ilysenko/ai-limits-gnome](https://github.com/ilysenko/ai-limits-gnome),
+> the version published on extensions.gnome.org. It installs under its own UUID,
+> `ai-limits@abdullahnil.github.io`, and adds:
+>
+> - a capsule look for the top bar, one pill per service framed in its colour,
+>   with the 5-hour and weekly numbers side by side; the indicator on the left,
+>   in the center or on the right; a light top bar style;
+> - a popup with one card per service;
+> - safer token refresh (the login file is re-read around the exchange, a
+>   refused token is refreshed once) and a separate backoff per service;
+> - no duplicate Claude model rows, stricter Antigravity sign-in detection;
+> - translations (Turkish included) and the desktop's 12/24-hour clock;
+> - tests, lint and CI.
+>
+> The bug fixes are offered to the original in
+> [pull request #10](https://github.com/ilysenko/ai-limits-gnome/pull/10).
+> Moving over from the original? See [below](#moving-from-the-original).
+
 The top bar shows one pill per service, framed in the service's colour:
 Codex silver, Claude orange, Antigravity blue. Each pill holds the percentage
 left (or used, your pick) of the window you choose, or both windows side by
@@ -29,7 +47,7 @@ Nothing is sent anywhere else.
 
 | | |
 |---|---|
-| GNOME Shell | 46 to 51 (tested on GNOME 50.1, Ubuntu 26.04, Wayland; 51.1 reported working on Fedora 45) |
+| GNOME Shell | 46 to 51 (this fork is tested on GNOME 50.6, Fedora 44, Wayland; the original on GNOME 50.1, Ubuntu 26.04, and reported working on 51.1) |
 | Codex | [Codex CLI](https://github.com/openai/codex) signed in with a ChatGPT account (`codex login`). Codex Desktop uses the same login file. |
 | Claude | [Claude Code](https://docs.claude.com/en/docs/claude-code) signed in with a Claude subscription (`claude auth login`). |
 | Antigravity | Optional, off by default. [Antigravity CLI](https://antigravity.google/docs/getting-started?tab=cli) (`agy`) signed in with a Google account. |
@@ -47,7 +65,7 @@ no limits to show and are not supported.
 ### From a release zip
 
 Download `ai-limits@abdullahnil.github.io.shell-extension.zip` from the
-[releases page](https://github.com/ilysenko/ai-limits-gnome/releases), then:
+[releases page](https://github.com/abdullahnil/ai-limits-gnome/releases), then:
 
 ```bash
 gnome-extensions install --force ai-limits@abdullahnil.github.io.shell-extension.zip
@@ -65,17 +83,34 @@ The numbers appear in the top bar within a few seconds.
 ### From source
 
 ```bash
-git clone https://github.com/ilysenko/ai-limits-gnome.git
+git clone https://github.com/abdullahnil/ai-limits-gnome.git
 cd ai-limits-gnome
 make install      # symlinks extension/ into ~/.local/share/gnome-shell/extensions and compiles the schema
 ```
 
 Log out and back in, then `make enable`.
 
-### From extensions.gnome.org
+This fork is not on extensions.gnome.org; the
+[original](https://extensions.gnome.org/extension/10870/ai-limits/) is.
 
-[extensions.gnome.org/extension/10870/ai-limits](https://extensions.gnome.org/extension/10870/ai-limits/)
-(pending review). Once approved, install it from that page or the Extension Manager app.
+### Moving from the original
+
+Both read the same settings, so remove the original first; your settings are
+kept:
+
+```bash
+gnome-extensions disable ai-limits@igor.lysenko
+gnome-extensions uninstall ai-limits@igor.lysenko
+```
+
+If you installed the original from source with `make install`, its folder is
+a symlink to your checkout: remove the link instead (`make uninstall` in that
+checkout, or `rm ~/.local/share/gnome-shell/extensions/ai-limits@igor.lysenko`).
+`gnome-extensions uninstall` and the *Remove* button in the Extensions app
+delete the files the link points to.
+
+Then install this one as above. Running both at once would show two
+indicators driven by the same settings.
 
 ## Sign in once per service
 
@@ -228,6 +263,7 @@ make lint       # ESLint 9 (fetched by npx)
 make check      # tests, lint, schema and translations — what CI runs
 make pot        # refresh po/ai-limits.pot and merge it into the translations
 make install    # symlink into the user extensions directory, compile schema and translations
+make uninstall  # remove that symlink (not `gnome-extensions uninstall`: it empties the checkout's extension/)
 make enable     # enable in the running session (after a re-login)
 make reload     # hot-swap the running extension; needs Looking Glass "Unsafe Mode"
 make pack       # build dist/ai-limits@abdullahnil.github.io.shell-extension.zip
